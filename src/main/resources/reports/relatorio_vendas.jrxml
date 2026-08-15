@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="relatorio_vendas" pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <parameter name="DATA_INICIO" class="java.sql.Timestamp"/>
+    <parameter name="DATA_FIM" class="java.sql.Timestamp"/>
+    <queryString language="SQL">
+        <![CDATA[SELECT v.numero AS numero,
+                         v.concluida_em AS concluida_em,
+                         u.nome AS vendedor,
+                         p.nome AS produto,
+                         iv.quantidade AS quantidade,
+                         iv.total_linha AS total_linha
+                  FROM venda v
+                  JOIN usuario u ON v.usuario_id = u.id
+                  JOIN item_venda iv ON iv.venda_id = v.id
+                  JOIN produto p ON iv.produto_id = p.id
+                  WHERE v.status = 'CONCLUIDA'
+                    AND v.concluida_em IS NOT NULL
+                    AND v.concluida_em >= $P{DATA_INICIO}
+                    AND v.concluida_em < $P{DATA_FIM}
+                  ORDER BY v.concluida_em DESC, v.numero DESC]]>
+    </queryString>
+    <field name="numero" class="java.lang.Long"/>
+    <field name="concluida_em" class="java.sql.Timestamp"/>
+    <field name="vendedor" class="java.lang.String"/>
+    <field name="produto" class="java.lang.String"/>
+    <field name="quantidade" class="java.lang.Integer"/>
+    <field name="total_linha" class="java.math.BigDecimal"/>
+    <title>
+        <band height="40">
+            <staticText>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement>
+                    <font size="16" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Relatório de Vendas]]></text>
+            </staticText>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="20">
+            <staticText><reportElement x="0" y="0" width="50" height="20"/><text><![CDATA[Nº]]></text></staticText>
+            <staticText><reportElement x="50" y="0" width="90" height="20"/><text><![CDATA[Data]]></text></staticText>
+            <staticText><reportElement x="140" y="0" width="90" height="20"/><text><![CDATA[Vendedor]]></text></staticText>
+            <staticText><reportElement x="230" y="0" width="150" height="20"/><text><![CDATA[Produto]]></text></staticText>
+            <staticText><reportElement x="380" y="0" width="40" height="20"/><text><![CDATA[Qtd]]></text></staticText>
+            <staticText><reportElement x="420" y="0" width="135" height="20"/><text><![CDATA[Total]]></text></staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField><reportElement x="0" y="0" width="50" height="18"/><textFieldExpression><![CDATA[$F{numero}]]></textFieldExpression></textField>
+            <textField pattern="dd/MM/yyyy HH:mm"><reportElement x="50" y="0" width="90" height="18"/><textFieldExpression><![CDATA[$F{concluida_em}]]></textFieldExpression></textField>
+            <textField><reportElement x="140" y="0" width="90" height="18"/><textFieldExpression><![CDATA[$F{vendedor}]]></textFieldExpression></textField>
+            <textField><reportElement x="230" y="0" width="150" height="18"/><textFieldExpression><![CDATA[$F{produto}]]></textFieldExpression></textField>
+            <textField><reportElement x="380" y="0" width="40" height="18"/><textFieldExpression><![CDATA[$F{quantidade}]]></textFieldExpression></textField>
+            <textField pattern="#,##0.00"><reportElement x="420" y="0" width="135" height="18"/><textFieldExpression><![CDATA[$F{total_linha}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+</jasperReport>

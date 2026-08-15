@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.sistema.presentation.venda.PdvController">
+    <top>
+        <HBox styleClass="pdv-toolbar" spacing="8" alignment="CENTER_LEFT">
+            <padding>
+                <Insets top="8" right="8" bottom="8" left="8"/>
+            </padding>
+            <AppTextField fx:id="scanField" styleClass="pdv-scan-field" promptText="Bipar ou digitar código de barras"
+                          HBox.hgrow="ALWAYS"/>
+            <AppButton fx:id="btnBuscar" text="Buscar produto"/>
+            <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+        </HBox>
+    </top>
+    <center>
+        <HBox spacing="16">
+            <padding>
+                <Insets top="0" right="8" bottom="8" left="8"/>
+            </padding>
+            <AppTableView fx:id="tabelaCarrinho" HBox.hgrow="ALWAYS"/>
+            <VBox spacing="12" prefWidth="280" alignment="TOP_RIGHT">
+                <Label text="Subtotal"/>
+                <Label fx:id="lblSubtotal" styleClass="app-label"/>
+                <Label text="Desconto"/>
+                <Label fx:id="lblDesconto" styleClass="app-label"/>
+                <Label text="Total"/>
+                <Label fx:id="lblTotal" styleClass="pdv-total-destaque"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <AppTextField fx:id="descontoField" promptText="Desconto (R$)" HBox.hgrow="ALWAYS"/>
+                    <AppButton fx:id="btnAplicarDesconto" text="Aplicar"/>
+                </HBox>
+                <AppButton fx:id="btnRemoverItem" text="Remover item"/>
+                <AppButton fx:id="btnCancelarVenda" text="Cancelar venda"/>
+                <AppButton fx:id="btnFinalizar" text="Pagamento (F2)"/>
+            </VBox>
+        </HBox>
+    </center>
+</BorderPane>

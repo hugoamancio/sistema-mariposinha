@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="relatorio_estoque" pageWidth="595" pageHeight="842" columnWidth="555"
+              leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20">
+    <parameter name="TITULO" class="java.lang.String" isForPrompting="false">
+        <defaultValueExpression><![CDATA["Relatório de Estoque"]]></defaultValueExpression>
+    </parameter>
+    <queryString language="SQL">
+        <![CDATA[SELECT p.codigo AS codigo,
+                         p.nome AS nome,
+                         p.quantidade AS quantidade,
+                         COALESCE(e.quantidade_minima, 0) AS quantidade_minima,
+                         CASE
+                             WHEN p.quantidade <= 0 THEN 'SEM ESTOQUE'
+                             WHEN p.quantidade <= COALESCE(e.quantidade_minima, 0) THEN 'BAIXO'
+                             ELSE 'OK'
+                         END AS alerta
+                  FROM produto p
+                  LEFT JOIN estoque e ON e.produto_id = p.id
+                  WHERE p.status = 'ATIVO'
+                  ORDER BY p.nome]]>
+    </queryString>
+    <field name="codigo" class="java.lang.String"/>
+    <field name="nome" class="java.lang.String"/>
+    <field name="quantidade" class="java.lang.Integer"/>
+    <field name="quantidade_minima" class="java.lang.Integer"/>
+    <field name="alerta" class="java.lang.String"/>
+    <title>
+        <band height="40">
+            <textField>
+                <reportElement x="0" y="0" width="555" height="30"/>
+                <textElement><font size="16" isBold="true"/></textElement>
+                <textFieldExpression><![CDATA[$P{TITULO}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    <columnHeader>
+        <band height="20">
+            <staticText><reportElement x="0" y="0" width="80" height="20"/><text><![CDATA[Código]]></text></staticText>
+            <staticText><reportElement x="80" y="0" width="200" height="20"/><text><![CDATA[Produto]]></text></staticText>
+            <staticText><reportElement x="280" y="0" width="60" height="20"/><text><![CDATA[Qtd]]></text></staticText>
+            <staticText><reportElement x="340" y="0" width="60" height="20"/><text><![CDATA[Mín.]]></text></staticText>
+            <staticText><reportElement x="400" y="0" width="155" height="20"/><text><![CDATA[Alerta]]></text></staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField><reportElement x="0" y="0" width="80" height="18"/><textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression></textField>
+            <textField><reportElement x="80" y="0" width="200" height="18"/><textFieldExpression><![CDATA[$F{nome}]]></textFieldExpression></textField>
+            <textField><reportElement x="280" y="0" width="60" height="18"/><textFieldExpression><![CDATA[$F{quantidade}]]></textFieldExpression></textField>
+            <textField><reportElement x="340" y="0" width="60" height="18"/><textFieldExpression><![CDATA[$F{quantidade_minima}]]></textFieldExpression></textField>
+            <textField><reportElement x="400" y="0" width="155" height="18"/><textFieldExpression><![CDATA[$F{alerta}]]></textFieldExpression></textField>
+        </band>
+    </detail>
+</jasperReport>

@@ -107,7 +107,7 @@ Motivos:
 
 ## 4.3 Banco de Dados
 
-### SQLite Local
+### PostgreSQL Local
 
 Motivos:
 

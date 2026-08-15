@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+
+<TabPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+         fx:controller="br.sistema.presentation.configuracao.ConfiguracoesController"
+         stylesheets="@../css/configuracoes.css">
+    <Tab text="Backup" closable="false">
+        <VBox spacing="12">
+            <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+            <Label text="Backup local do PostgreSQL" styleClass="config-section-title"/>
+            <Label fx:id="backupDirLabel" styleClass="app-label-muted" wrapText="true"/>
+            <Label fx:id="ultimoBackupLabel" styleClass="app-label-muted"/>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <AppButton fx:id="btnExecutarBackup" text="Executar backup agora" onAction="#onExecutarBackup"/>
+                <ProgressIndicator fx:id="backupProgress" visible="false" prefWidth="24" prefHeight="24"/>
+            </HBox>
+            <Label fx:id="backupStatusLabel" wrapText="true"/>
+            <Label text="Restauração manual: use pg_restore -d sistema dump.custom (consulte documentação PostgreSQL)."
+                   styleClass="app-label-muted" wrapText="true"/>
+        </VBox>
+    </Tab>
+    <Tab text="Auditoria" closable="false">
+        <VBox spacing="8">
+            <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label text="De"/>
+                <DatePicker fx:id="auditoriaInicioPicker"/>
+                <Label text="Até"/>
+                <DatePicker fx:id="auditoriaFimPicker"/>
+                <Label text="Ação"/>
+                <TextField fx:id="auditoriaAcaoField" prefWidth="140"/>
+                <AppButton text="Buscar" onAction="#onBuscarAuditoria"/>
+            </HBox>
+            <AppTableView fx:id="auditoriaTable" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="colData" text="Data/hora" prefWidth="150"/>
+                    <TableColumn fx:id="colUsuario" text="Usuário" prefWidth="100"/>
+                    <TableColumn fx:id="colAcao" text="Ação" prefWidth="140"/>
+                    <TableColumn fx:id="colEntidade" text="Entidade" prefWidth="90"/>
+                    <TableColumn fx:id="colResultado" text="Resultado" prefWidth="80"/>
+                    <TableColumn fx:id="colMaquina" text="Máquina" prefWidth="100"/>
+                    <TableColumn fx:id="colDetalhes" text="Detalhes" prefWidth="200"/>
+                </columns>
+            </AppTableView>
+        </VBox>
+    </Tab>
+    <Tab text="Sobre" closable="false">
+        <VBox spacing="8">
+            <padding><Insets top="12" right="12" bottom="12" left="12"/></padding>
+            <Label fx:id="sobreNomeLabel" styleClass="config-section-title"/>
+            <Label fx:id="sobreVersaoLabel"/>
+            <Label text="Atualização: instale a nova versão e execute com --migrate ou app.db.migrateOnStartup=true."
+                   wrapText="true" styleClass="app-label-muted"/>
+        </VBox>
+    </Tab>
+</TabPane>

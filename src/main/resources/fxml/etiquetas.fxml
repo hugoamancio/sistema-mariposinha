@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.etiqueta.EtiquetasController"
+      spacing="12" stylesheets="@../css/etiquetas.css">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+    <HBox styleClass="etiquetas-toolbar" spacing="8" alignment="CENTER_LEFT">
+        <AppTextField fx:id="searchProdutoField" promptText="Buscar produto (código ou nome)" HBox.hgrow="ALWAYS"/>
+        <AppButton fx:id="btnGerar" text="Gerar etiqueta"/>
+        <AppButton fx:id="btnImprimir" text="Imprimir"/>
+        <AppButton fx:id="btnReimprimir" text="Reimprimir"/>
+        <AppButton fx:id="btnAtualizar" text="Atualizar"/>
+    </HBox>
+    <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
+    <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+</VBox>

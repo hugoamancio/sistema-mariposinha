@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppLabel?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.estoque.EstoqueMovimentoController"
+      spacing="12" prefWidth="520">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+    <VBox spacing="4">
+        <Label fx:id="lblProduto" styleClass="app-label-muted"/>
+    </VBox>
+    <TabPane fx:id="tabPane" VBox.vgrow="ALWAYS">
+        <Tab text="Entrada" closable="false">
+            <VBox spacing="8">
+                <padding><Insets top="8"/></padding>
+                <AppTextField fx:id="entradaQty" promptText="Quantidade"/>
+                <AppTextField fx:id="entradaObs" promptText="Observação"/>
+            </VBox>
+        </Tab>
+        <Tab text="Ajuste" closable="false">
+            <VBox spacing="8">
+                <padding><Insets top="8"/></padding>
+                <AppTextField fx:id="ajusteDelta" promptText="Delta (+/-)"/>
+                <AppLabel text="Use valor positivo ou negativo" styleClass="app-label-muted"/>
+                <AppTextField fx:id="ajusteObs" promptText="Observação"/>
+            </VBox>
+        </Tab>
+        <Tab text="Inventário" closable="false">
+            <VBox spacing="8">
+                <padding><Insets top="8"/></padding>
+                <AppTextField fx:id="inventarioContagem" promptText="Contagem física"/>
+                <Label fx:id="lblDivergencia" styleClass="app-label-muted"/>
+                <AppTextField fx:id="inventarioObs" promptText="Observação"/>
+            </VBox>
+        </Tab>
+        <Tab text="Transferência" closable="false">
+            <VBox spacing="8">
+                <padding><Insets top="8"/></padding>
+                <AppTextField fx:id="transferDestinoCodigo" promptText="Código produto destino"/>
+                <AppTextField fx:id="transferQty" promptText="Quantidade"/>
+                <AppTextField fx:id="transferObs" promptText="Observação"/>
+            </VBox>
+        </Tab>
+        <Tab text="Histórico" closable="false">
+            <VBox spacing="8">
+                <padding><Insets top="8"/></padding>
+                <AppTableView fx:id="historicoTabela" prefHeight="200"/>
+            </VBox>
+        </Tab>
+    </TabPane>
+    <Label fx:id="errorLabel" styleClass="app-label-error"/>
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <AppButton fx:id="btnConfirmar" text="Confirmar"/>
+        <AppButton fx:id="btnCancelar" text="Cancelar"/>
+    </HBox>
+</VBox>

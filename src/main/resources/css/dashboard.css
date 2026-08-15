@@ -1,0 +1,19 @@
+.dashboard-kpi-row {
+    -fx-spacing: 12;
+}
+
+.dashboard-kpi-card {
+    -fx-background-color: -fx-sistema-surface-elevated;
+    -fx-background-radius: 8;
+    -fx-padding: 12 16 12 16;
+    -fx-spacing: 4;
+}
+
+.dashboard-section-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.dashboard-reports-row {
+    -fx-spacing: 8;
+}

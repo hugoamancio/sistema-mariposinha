@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.chart.BarChart?>
+<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.dashboard.DashboardController"
+      spacing="12" stylesheets="@../css/dashboard.css">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+    <HBox styleClass="dashboard-kpi-row" spacing="12">
+        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Faturamento hoje" styleClass="app-label-muted"/>
+            <Label fx:id="faturamentoDiaLabel" styleClass="dashboard-kpi-value"/>
+        </VBox>
+        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Faturamento mês" styleClass="app-label-muted"/>
+            <Label fx:id="faturamentoMesLabel" styleClass="dashboard-kpi-value"/>
+        </VBox>
+        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Vendas hoje" styleClass="app-label-muted"/>
+            <Label fx:id="vendasDiaLabel" styleClass="dashboard-kpi-value"/>
+        </VBox>
+        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Ticket médio" styleClass="app-label-muted"/>
+            <Label fx:id="ticketMedioLabel" styleClass="dashboard-kpi-value"/>
+        </VBox>
+        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Usuários ativos" styleClass="app-label-muted"/>
+            <Label fx:id="usuariosAtivosLabel" styleClass="dashboard-kpi-value"/>
+        </VBox>
+    </HBox>
+    <Label text="Relatórios rápidos" styleClass="dashboard-section-title"/>
+    <HBox styleClass="dashboard-reports-row" spacing="8">
+        <AppButton fx:id="btnRelatorioVendas" text="Relatório vendas (PDF)"/>
+        <AppButton fx:id="btnRelatorioEstoque" text="Relatório estoque (PDF)"/>
+    </HBox>
+    <HBox spacing="12" VBox.vgrow="ALWAYS">
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Produtos mais vendidos (7 dias)" styleClass="dashboard-section-title"/>
+            <BarChart fx:id="topProdutosChart" VBox.vgrow="ALWAYS" legendVisible="false">
+                <xAxis>
+                    <CategoryAxis fx:id="produtoAxis" label="Produto"/>
+                </xAxis>
+                <yAxis>
+                    <NumberAxis fx:id="quantidadeAxis" label="Qtd"/>
+                </yAxis>
+            </BarChart>
+            <Label text="Últimas vendas" styleClass="dashboard-section-title"/>
+            <AppTableView fx:id="ultimasVendasTable" prefHeight="160"/>
+        </VBox>
+        <VBox spacing="8" prefWidth="280">
+            <Label text="Estoque baixo" styleClass="dashboard-section-title"/>
+            <AppTableView fx:id="estoqueBaixoTable" prefHeight="140"/>
+            <Label text="Sem estoque" styleClass="dashboard-section-title"/>
+            <AppTableView fx:id="semEstoqueTable" prefHeight="140"/>
+            <Label text="Pagamentos hoje" styleClass="dashboard-section-title"/>
+            <AppTableView fx:id="pagamentosTable" prefHeight="120"/>
+        </VBox>
+    </HBox>
+    <Label fx:id="ultimaAtualizacaoLabel" styleClass="app-label-muted"/>
+</VBox>

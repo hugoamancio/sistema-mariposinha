@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.venda.PdvBuscaDialogController"
+      spacing="12" prefWidth="520" prefHeight="400">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <AppTextField fx:id="searchField" promptText="Nome ou código" HBox.hgrow="ALWAYS"/>
+        <AppButton fx:id="btnPesquisar" text="Pesquisar"/>
+    </HBox>
+    <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <AppButton fx:id="btnCancelar" text="Cancelar"/>
+        <AppButton fx:id="btnAdicionar" text="Adicionar"/>
+    </HBox>
+    <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+</VBox>

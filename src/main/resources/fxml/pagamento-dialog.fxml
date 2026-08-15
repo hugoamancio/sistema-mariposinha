@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.venda.PagamentoDialogController"
+      spacing="12" prefWidth="520">
+    <padding>
+        <Insets top="8" right="8" bottom="8" left="8"/>
+    </padding>
+    <HBox spacing="24" alignment="CENTER_LEFT">
+        <VBox spacing="4">
+            <Label text="Total da venda" styleClass="app-label-muted"/>
+            <Label fx:id="lblTotalVenda" styleClass="pdv-total-destaque"/>
+        </VBox>
+        <VBox spacing="4">
+            <Label text="Restante" styleClass="app-label-muted"/>
+            <Label fx:id="lblRestante" styleClass="app-label"/>
+        </VBox>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <ComboBox fx:id="cmbForma" promptText="Forma" prefWidth="120"/>
+        <AppTextField fx:id="valorField" promptText="Valor (R$)" HBox.hgrow="ALWAYS"/>
+        <AppTextField fx:id="recebidoField" promptText="Recebido (dinheiro)" prefWidth="140"/>
+    </HBox>
+    <HBox spacing="8" alignment="CENTER_LEFT">
+        <Label text="Parcelas" styleClass="app-label-muted"/>
+        <Spinner fx:id="parcelasSpinner" prefWidth="80"/>
+        <AppButton fx:id="btnAdicionarPagamento" text="Adicionar pagamento"/>
+    </HBox>
+    <AppTableView fx:id="tabelaPagamentos" prefHeight="160"/>
+    <HBox spacing="24" alignment="CENTER_LEFT">
+        <VBox spacing="4">
+            <Label text="Soma pagamentos" styleClass="app-label-muted"/>
+            <Label fx:id="lblSomaPagamentos" styleClass="app-label"/>
+        </VBox>
+        <VBox spacing="4">
+            <Label text="Troco" styleClass="app-label-muted"/>
+            <Label fx:id="lblTroco" styleClass="app-label"/>
+        </VBox>
+    </HBox>
+    <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+    <HBox spacing="8" alignment="CENTER_RIGHT">
+        <AppButton fx:id="btnCancelar" text="Cancelar"/>
+        <AppButton fx:id="btnConfirmar" text="Confirmar pagamento"/>
+    </HBox>
+</VBox>
