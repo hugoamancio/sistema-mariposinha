@@ -4,14 +4,22 @@ import br.sistema.application.auth.SessionContext;
 import br.sistema.presentation.app.UiContext;
 import br.sistema.presentation.keyboard.KeyboardShortcutManager;
 import br.sistema.presentation.navigation.NavRoute;
+import javafx.animation.Interpolator;
+import javafx.animation.KeyFrame;
+import javafx.animation.KeyValue;
+import javafx.animation.Timeline;
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -55,12 +63,22 @@ public class MainShellController {
     private Button btnUsuarios;
 
     @FXML
+    private Button btnAuditoria;
+
+    @FXML
     private Button btnLogout;
+
+    @FXML
+    private Button btnToggleNav;
+
+    private static final double NAV_EXPANDED = 232;
+    private static final double NAV_COLLAPSED = 76;
 
     private final Map<NavRoute, Button> navButtons = new EnumMap<>(NavRoute.class);
     private Runnable onLogout = () -> {};
     private SessionContext session;
     private boolean adminMode;
+    private boolean navCollapsed;
     private KeyboardShortcutManager shortcutManager;
     private NavRoute currentRoute = NavRoute.VENDAS;
 
@@ -74,8 +92,58 @@ public class MainShellController {
         navButtons.put(NavRoute.ETIQUETAS, btnEtiquetas);
         navButtons.put(NavRoute.CONFIGURACOES, btnConfiguracoes);
         navButtons.put(NavRoute.USUARIOS, btnUsuarios);
+        navButtons.put(NavRoute.AUDITORIA, btnAuditoria);
 
+        setupNavAppearance();
         btnLogout.setOnAction(e -> logout());
+    }
+
+    /** Adiciona ícones, tooltips e prepara a barra lateral recolhível. */
+    private void setupNavAppearance() {
+        navRail.setMinWidth(NAV_EXPANDED);
+        navRail.setPrefWidth(NAV_EXPANDED);
+        navRail.setMaxWidth(NAV_EXPANDED);
+
+        navButtons.forEach((route, button) -> {
+            button.setGraphic(NavIcons.forRoute(route));
+            button.setGraphicTextGap(12);
+            button.setContentDisplay(ContentDisplay.LEFT);
+            button.setAlignment(Pos.CENTER_LEFT);
+            Tooltip tip = new Tooltip(button.getText());
+            tip.setShowDelay(Duration.millis(350));
+            button.setTooltip(tip);
+        });
+
+        if (btnToggleNav != null) {
+            btnToggleNav.setGraphic(NavIcons.menu());
+            btnToggleNav.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+            btnToggleNav.setAlignment(Pos.CENTER_LEFT);
+            Tooltip tip = new Tooltip("Recolher / expandir menu");
+            tip.setShowDelay(Duration.millis(350));
+            btnToggleNav.setTooltip(tip);
+        }
+    }
+
+    @FXML
+    void onToggleNav() {
+        navCollapsed = !navCollapsed;
+        double target = navCollapsed ? NAV_COLLAPSED : NAV_EXPANDED;
+
+        ContentDisplay display = navCollapsed ? ContentDisplay.GRAPHIC_ONLY : ContentDisplay.LEFT;
+        Pos alignment = navCollapsed ? Pos.CENTER : Pos.CENTER_LEFT;
+        navButtons.values().forEach(button -> {
+            button.setContentDisplay(display);
+            button.setAlignment(alignment);
+        });
+        if (btnToggleNav != null) {
+            btnToggleNav.setAlignment(navCollapsed ? Pos.CENTER : Pos.CENTER_LEFT);
+        }
+
+        Timeline timeline = new Timeline(new KeyFrame(Duration.millis(200),
+                new KeyValue(navRail.minWidthProperty(), target, Interpolator.EASE_BOTH),
+                new KeyValue(navRail.prefWidthProperty(), target, Interpolator.EASE_BOTH),
+                new KeyValue(navRail.maxWidthProperty(), target, Interpolator.EASE_BOTH)));
+        timeline.play();
     }
 
     public void bindSession(SessionContext sessionContext) {
@@ -155,29 +223,51 @@ public class MainShellController {
         selectRoute(NavRoute.USUARIOS);
     }
 
+    @FXML
+    void onNavAuditoria() {
+        selectRoute(NavRoute.AUDITORIA);
+    }
+
     public void selectRoute(NavRoute route) {
         if (!navButtons.containsKey(route) || !navButtons.get(route).isVisible()) {
             return;
         }
         currentRoute = route;
         if (route == NavRoute.PRODUTOS) {
-            contentArea.getChildren().setAll(ProdutosViewFactory.create());
+            setContent(ProdutosViewFactory.create());
         } else if (route == NavRoute.ESTOQUE) {
-            contentArea.getChildren().setAll(EstoqueViewFactory.create());
+            setContent(EstoqueViewFactory.create());
         } else if (route == NavRoute.VENDAS) {
-            contentArea.getChildren().setAll(VendasViewFactory.create());
+            setContent(VendasViewFactory.create());
         } else if (route == NavRoute.NOTAS_FISCAIS) {
-            contentArea.getChildren().setAll(NotasFiscaisViewFactory.create());
+            setContent(NotasFiscaisViewFactory.create());
         } else if (route == NavRoute.ETIQUETAS) {
-            contentArea.getChildren().setAll(EtiquetasViewFactory.create());
+            setContent(EtiquetasViewFactory.create());
         } else if (route == NavRoute.DASHBOARD) {
-            contentArea.getChildren().setAll(DashboardViewFactory.create());
+            setContent(DashboardViewFactory.create());
         } else if (route == NavRoute.CONFIGURACOES) {
-            contentArea.getChildren().setAll(ConfiguracoesViewFactory.create());
+            setContent(ConfiguracoesViewFactory.create());
+        } else if (route == NavRoute.AUDITORIA) {
+            setContent(AuditoriaViewFactory.create());
         } else {
-            contentArea.getChildren().setAll(PlaceholderViewFactory.create(route, adminMode));
+            setContent(PlaceholderViewFactory.create(route, adminMode));
         }
         highlightNav(route);
+    }
+
+    /**
+     * Troca o conteúdo central com uma transição de fade suave e discreta
+     * (Apple HIG). Não altera nenhuma regra de negócio.
+     */
+    private void setContent(javafx.scene.Node view) {
+        contentArea.getChildren().setAll(view);
+        view.setOpacity(0);
+        javafx.animation.FadeTransition fade =
+                new javafx.animation.FadeTransition(javafx.util.Duration.millis(220), view);
+        fade.setFromValue(0);
+        fade.setToValue(1);
+        fade.setInterpolator(javafx.animation.Interpolator.EASE_OUT);
+        fade.play();
     }
 
     private void refreshCurrentRoute() {

@@ -3,6 +3,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import br.sistema.presentation.component.AppButton?>
 <?import br.sistema.presentation.component.AppTableView?>
@@ -10,17 +11,18 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.sistema.presentation.etiqueta.EtiquetasController"
-      spacing="12" stylesheets="@../css/etiquetas.css">
+      styleClass="etiquetas-root" spacing="16" stylesheets="@../css/etiquetas.css">
     <padding>
-        <Insets top="8" right="8" bottom="8" left="8"/>
+        <Insets top="4" right="4" bottom="4" left="4"/>
     </padding>
-    <HBox styleClass="etiquetas-toolbar" spacing="8" alignment="CENTER_LEFT">
+    <Label text="Etiquetas" styleClass="text-title-1"/>
+    <HBox styleClass="etiquetas-toolbar" spacing="10" alignment="CENTER_LEFT">
         <AppTextField fx:id="searchProdutoField" promptText="Buscar produto (código ou nome)" HBox.hgrow="ALWAYS"/>
-        <AppButton fx:id="btnGerar" text="Gerar etiqueta"/>
-        <AppButton fx:id="btnImprimir" text="Imprimir"/>
-        <AppButton fx:id="btnReimprimir" text="Reimprimir"/>
-        <AppButton fx:id="btnAtualizar" text="Atualizar"/>
+        <AppButton fx:id="btnGerar" text="Nova etiqueta" styleClass="app-button app-button-secondary"/>
+        <AppButton fx:id="btnGerarPdf" text="Gerar PDF" styleClass="app-button app-button-primary"/>
+        <AppButton fx:id="btnAtualizar" text="Atualizar" styleClass="app-button app-button-secondary"/>
     </HBox>
+    <Label text="Dica: clique no código de uma etiqueta para copiá-lo." styleClass="app-label-muted"/>
     <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
     <Label fx:id="statusLabel" styleClass="app-label-muted"/>
 </VBox>

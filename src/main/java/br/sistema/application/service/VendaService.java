@@ -93,6 +93,23 @@ public final class VendaService {
         return adicionarProduto(produto, 1);
     }
 
+    /**
+     * Adiciona um item a partir de um código lido/digitado no PDV. Aceita tanto o
+     * código de barras quanto o código interno do produto — leitores de etiqueta
+     * costumam bipar um ou outro. Incrementa a quantidade se o produto já estiver
+     * no carrinho (regra em {@link #adicionarProduto}).
+     */
+    public Venda adicionarPorCodigoEscaneado(String codigo) {
+        if (codigo == null || codigo.isBlank()) {
+            throw new IllegalArgumentException("Informe o código do produto");
+        }
+        String limpo = codigo.trim();
+        Produto produto = produtoRepository.findByCodigoBarras(limpo)
+                .or(() -> produtoRepository.findByCodigo(limpo))
+                .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado: " + limpo));
+        return adicionarProduto(produto, 1);
+    }
+
     public Venda adicionarPorProdutoId(long produtoId, int quantidade) {
         Produto produto = produtoRepository.findById(produtoId)
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado"));

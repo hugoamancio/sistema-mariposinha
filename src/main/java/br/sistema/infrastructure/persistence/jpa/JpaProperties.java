@@ -12,8 +12,8 @@ import java.util.Properties;
  */
 public record JpaProperties(String dialect, boolean showSql, String hbm2ddl) {
 
-    private static final String DEFAULT_DIALECT = "org.hibernate.dialect.PostgreSQLDialect";
-    private static final String DEFAULT_HBM2DDL = "validate";
+    private static final String DEFAULT_DIALECT = "org.hibernate.community.dialect.SQLiteDialect";
+    private static final String DEFAULT_HBM2DDL = "none";
 
     public static JpaProperties load() {
         Properties properties = new Properties();
@@ -32,9 +32,9 @@ public record JpaProperties(String dialect, boolean showSql, String hbm2ddl) {
         String dialect = properties.getProperty("jpa.dialect", DEFAULT_DIALECT);
         boolean showSql = Boolean.parseBoolean(properties.getProperty("jpa.showSql", "false"));
         String hbm2ddl = properties.getProperty("jpa.hbm2ddl", DEFAULT_HBM2DDL);
-        if (!"validate".equals(hbm2ddl)) {
+        if (!"validate".equals(hbm2ddl) && !"none".equals(hbm2ddl)) {
             throw new PersistenceBootstrapException(
-                    "jpa.hbm2ddl must be 'validate' (DDL is owned by Flyway); got: " + hbm2ddl);
+                    "jpa.hbm2ddl must be 'validate' or 'none' (DDL is owned by Flyway); got: " + hbm2ddl);
         }
         return new JpaProperties(dialect, showSql, hbm2ddl);
     }

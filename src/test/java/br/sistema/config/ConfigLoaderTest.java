@@ -28,7 +28,8 @@ class ConfigLoaderTest {
 
         assertEquals("Sistema", config.appName());
         assertEquals("dev", config.environment());
-        assertEquals("jdbc:postgresql://localhost:5432/sistema", config.database().jdbcUrl());
+        assertEquals("jdbc:sqlite:data/sistema.db?foreign_keys=on&busy_timeout=5000&journal_mode=WAL&date_class=text",
+                config.database().jdbcUrl());
         assertEquals("sistema", config.database().username());
     }
 

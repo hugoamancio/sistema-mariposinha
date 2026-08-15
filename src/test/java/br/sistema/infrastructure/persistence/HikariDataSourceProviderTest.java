@@ -17,7 +17,7 @@ class HikariDataSourceProviderTest {
 
     private static DatabaseConfig testConfig() {
         return new DatabaseConfig(
-                "jdbc:postgresql://127.0.0.1:1/nonexistent",
+                "jdbc:sqlite::memory:",
                 "sistema",
                 "",
                 5,
@@ -50,7 +50,7 @@ class HikariDataSourceProviderTest {
     @EnabledIfEnvironmentVariable(named = "SISTEMA_IT_DB", matches = "true")
     void connectsWhenDatabaseAvailable() {
         DatabaseConfig config = new DatabaseConfig(
-                "jdbc:postgresql://localhost:5432/sistema",
+                "jdbc:sqlite:data/sistema.db",
                 "sistema",
                 "",
                 2,

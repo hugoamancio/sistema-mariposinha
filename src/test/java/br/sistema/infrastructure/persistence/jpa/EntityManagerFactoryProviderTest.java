@@ -19,9 +19,9 @@ class EntityManagerFactoryProviderTest {
     void loadsJpaPropertiesFromClasspath() {
         JpaProperties props = JpaProperties.load();
 
-        assertEquals("org.hibernate.dialect.PostgreSQLDialect", props.dialect());
+        assertEquals("org.hibernate.community.dialect.SQLiteDialect", props.dialect());
         assertFalse(props.showSql());
-        assertEquals("validate", props.hbm2ddl());
+        assertEquals("none", props.hbm2ddl());
     }
 
     @Test

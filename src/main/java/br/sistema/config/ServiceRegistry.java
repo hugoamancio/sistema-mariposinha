@@ -35,7 +35,7 @@ import br.sistema.application.service.VendaService;
 import br.sistema.infrastructure.backup.BackupScheduler;
 import br.sistema.infrastructure.backup.LoggingBackupExternoAdapter;
 import br.sistema.infrastructure.backup.NoOpBackupExternoAdapter;
-import br.sistema.infrastructure.backup.PgDumpLocalBackupAdapter;
+import br.sistema.infrastructure.backup.SqliteBackupAdapter;
 import br.sistema.infrastructure.fiscal.LoggingNotaFiscalImpressaoAdapter;
 import br.sistema.infrastructure.fiscal.StubFiscalEmissorAdapter;
 import br.sistema.infrastructure.impressao.JavaFxEtiquetaImpressaoAdapter;
@@ -291,7 +291,7 @@ public final class ServiceRegistry {
                 auditoriaService
         );
 
-        LocalBackupPort localBackupPort = new PgDumpLocalBackupAdapter();
+        LocalBackupPort localBackupPort = new SqliteBackupAdapter();
         BackupExternoPort backupExternoPort = "logging".equalsIgnoreCase(config.backupExternoMode())
                 ? new LoggingBackupExternoAdapter()
                 : new NoOpBackupExternoAdapter();

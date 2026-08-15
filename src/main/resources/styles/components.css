@@ -1,163 +1,320 @@
+/*
+ * COMPONENTS — componentes da aplicação (Apple HIG, tema claro).
+ * Reutiliza classes já referenciadas nos FXML. Depende de theme.css/base.css.
+ */
+
+/* ============================================================================
+ * BOTÕES
+ * ========================================================================== */
 .app-button {
     -fx-min-height: 40px;
     -fx-padding: 10 20 10 20;
-    -fx-background-radius: 8;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-font-family: "Inter Medium";
     -fx-font-size: 14px;
+    -fx-cursor: hand;
 }
-
 .app-button-large {
     -fx-min-height: 48px;
     -fx-font-size: 16px;
+    -fx-padding: 12 26 12 26;
 }
 
 .app-button-primary {
-    -fx-background-color: #3b82f6;
-    -fx-text-fill: #f0f2f5;
+    -fx-background-color: -accent;
+    -fx-text-fill: -text-on-accent;
+    -fx-border-width: 0;
 }
-
-.app-button-primary:hover {
-    -fx-background-color: #2563eb;
-}
+.app-button-primary:hover  { -fx-background-color: -accent-hover; }
+.app-button-primary:pressed { -fx-background-color: -accent-pressed; }
 
 .app-button-secondary {
-    -fx-background-color: #2a3038;
-    -fx-text-fill: #f0f2f5;
-    -fx-border-color: #374151;
-    -fx-border-width: 1;
-    -fx-border-radius: 8;
+    -fx-background-color: -fill-secondary;
+    -fx-text-fill: -text-primary;
+    -fx-border-width: 0;
 }
+.app-button-secondary:hover  { -fx-background-color: -fill-hover; }
+.app-button-secondary:pressed { -fx-background-color: -fill-pressed; }
 
 .app-button-danger {
-    -fx-background-color: #ef4444;
-    -fx-text-fill: #f0f2f5;
+    -fx-background-color: -danger;
+    -fx-text-fill: -text-on-accent;
+    -fx-border-width: 0;
 }
+.app-button-danger:hover  { -fx-background-color: -danger-hover; }
 
+/* Botão discreto (link/ghost) */
+.app-button-ghost {
+    -fx-background-color: transparent;
+    -fx-text-fill: -accent;
+    -fx-border-width: 0;
+}
+.app-button-ghost:hover { -fx-background-color: -accent-tint; }
+
+/* ============================================================================
+ * CAMPOS E RÓTULOS
+ * ========================================================================== */
 .app-field {
     -fx-min-height: 40px;
     -fx-font-size: 14px;
 }
 
 .app-label-title {
-    -fx-font-size: 20px;
-    -fx-font-weight: bold;
-    -fx-text-fill: #f0f2f5;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 22px;
+    -fx-text-fill: -text-primary;
 }
-
 .app-label-muted {
-    -fx-text-fill: #9ca3af;
+    -fx-text-fill: -text-secondary;
     -fx-font-size: 13px;
 }
-
 .app-label-error {
-    -fx-text-fill: #ef4444;
+    -fx-text-fill: -danger;
     -fx-font-size: 13px;
     -fx-wrap-text: true;
 }
 
+/* ============================================================================
+ * CARDS
+ * ========================================================================== */
 .app-card {
-    -fx-background-color: #1e2228;
-    -fx-background-radius: 8;
-    -fx-border-color: #374151;
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 16;
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 18;
+    -fx-padding: 20;
     -fx-spacing: 12;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 18, 0, 0, 6);
 }
-
 .app-card-header {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 17px;
+    -fx-text-fill: -text-primary;
 }
 
 .app-table {
-    -fx-background-color: #1e2228;
+    -fx-background-color: -bg-surface;
 }
 
-.app-table .table-row-cell:empty {
-    -fx-background-color: transparent;
-}
-
+/* ============================================================================
+ * MODAIS / OVERLAYS
+ * ========================================================================== */
 .app-modal-overlay {
-    -fx-background-color: rgba(0, 0, 0, 0.55);
+    -fx-background-color: -bg-overlay;
 }
-
 .app-modal {
-    -fx-background-color: #1e2228;
-    -fx-background-radius: 8;
-    -fx-border-color: #374151;
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 20;
-    -fx-spacing: 12;
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 20;
+    -fx-padding: 24;
+    -fx-spacing: 16;
     -fx-max-width: 480;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 44, 0, 0, 16);
 }
 
+/* ============================================================================
+ * LOGIN
+ * ========================================================================== */
+.app-login-root {
+    -fx-background-color: -bg-canvas;
+}
 .login-card {
     -fx-max-width: 400;
-    -fx-background-color: #1e2228;
-    -fx-background-radius: 8;
-    -fx-border-color: #374151;
-    -fx-border-radius: 8;
-    -fx-border-width: 1;
-    -fx-padding: 32;
-    -fx-spacing: 16;
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 22;
+    -fx-padding: 40;
+    -fx-spacing: 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 40, 0, 0, 14);
 }
 
+/* ============================================================================
+ * SHELL: barra lateral (navegação) + header + conteúdo
+ * ========================================================================== */
 .nav-rail {
-    -fx-background-color: #1e2228;
-    -fx-padding: 16;
-    -fx-spacing: 8;
-    -fx-min-width: 220;
-    -fx-pref-width: 220;
+    -fx-background-color: -bg-sidebar;
+    -fx-padding: 12 12 16 12;
+    -fx-spacing: 4;
+    -fx-border-color: transparent -separator transparent transparent;
+    -fx-border-width: 0 1 0 0;
 }
 
+/* Ícones da navegação (SVG) — cor controlada por estado */
+.nav-icon { -fx-fill: -text-secondary; }
+.nav-button:hover .nav-icon { -fx-fill: -text-primary; }
+.nav-button-active .nav-icon { -fx-fill: -accent; }
+
+/* Botão de recolher/expandir a barra lateral */
+.nav-toggle {
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-padding: 8 12 8 12;
+    -fx-min-height: 38px;
+    -fx-cursor: hand;
+}
+.nav-toggle:hover { -fx-background-color: -fill-hover; }
+.nav-toggle .nav-icon { -fx-fill: -text-secondary; }
+.nav-toggle:hover .nav-icon { -fx-fill: -text-primary; }
+
+/* Item de navegação: parece um item de sidebar do macOS */
 .nav-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-secondary;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
     -fx-alignment: CENTER_LEFT;
+    -fx-padding: 9 14 9 14;
+    -fx-background-radius: 10;
+    -fx-min-height: 38px;
+    -fx-cursor: hand;
 }
-
+.nav-button:hover {
+    -fx-background-color: -fill-hover;
+    -fx-text-fill: -text-primary;
+}
+.nav-button:pressed { -fx-background-color: -fill-pressed; }
 .nav-button-active {
-    -fx-background-color: #3b82f6;
-    -fx-text-fill: #f0f2f5;
+    -fx-background-color: -accent-tint;
+    -fx-text-fill: -accent;
+    -fx-font-family: "Inter SemiBold";
+}
+.nav-button-active:hover {
+    -fx-background-color: -accent-tint;
+    -fx-text-fill: -accent;
 }
 
 .shell-toolbar {
-    -fx-background-color: #1e2228;
-    -fx-padding: 12 16 12 16;
-    -fx-border-color: transparent transparent #374151 transparent;
+    -fx-background-color: -bg-header;
+    -fx-padding: 14 24 14 24;
+    -fx-border-color: transparent transparent -separator transparent;
     -fx-border-width: 0 0 1 0;
 }
-
 .shell-content {
-    -fx-background-color: #14161a;
-    -fx-padding: 16;
+    -fx-background-color: -bg-canvas;
+    -fx-padding: 28;
 }
 
-.produtos-toolbar {
-    -fx-spacing: 8;
+/* ============================================================================
+ * TOOLBARS DE TELA
+ * ========================================================================== */
+.produtos-toolbar, .estoque-toolbar, .pdv-toolbar, .etiquetas-toolbar {
+    -fx-spacing: 10;
+    -fx-alignment: CENTER_LEFT;
 }
+.notas-fiscais-toolbar { -fx-padding: 0 0 4 0; -fx-spacing: 10; }
 
-.estoque-toolbar {
-    -fx-spacing: 8;
-}
-
-.estoque-row-baixo {
-    -fx-text-fill: #fbbf24;
-}
-
-.estoque-row-zerado {
-    -fx-text-fill: #f87171;
-}
-
-.pdv-toolbar {
-    -fx-spacing: 8;
-}
-
+/* ============================================================================
+ * PDV (ponto de venda)
+ * ========================================================================== */
 .pdv-scan-field {
-    -fx-font-size: 1.25rem;
+    -fx-font-size: 20px;
+    -fx-font-family: "Inter Medium";
+    -fx-min-height: 52px;
+    -fx-padding: 10 16 10 16;
+}
+.pdv-total-destaque {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 34px;
+    -fx-text-fill: -accent;
 }
 
-.pdv-total-destaque {
-    -fx-font-size: 2rem;
-    -fx-font-weight: bold;
-    -fx-text-fill: #60a5fa;
+/* Card de leitura (scan) no topo do PDV */
+.pdv-root { -fx-background-color: -bg-canvas; }
+.pdv-scan-bar {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 16;
+    -fx-padding: 16 18 16 18;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 16, 0, 0, 5);
 }
+.pdv-busca-field {
+    -fx-min-height: 44px;
+    -fx-font-size: 15px;
+}
+
+/* Indicador de status da leitura — discreto e não-bloqueante */
+.pdv-status {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+}
+.pdv-status-ready { -fx-text-fill: -text-tertiary; }
+.pdv-status-busy  { -fx-text-fill: -accent; }
+.pdv-status-ok    { -fx-text-fill: -success; -fx-font-family: "Inter SemiBold"; }
+.pdv-status-error { -fx-text-fill: -danger;  -fx-font-family: "Inter SemiBold"; }
+
+/* Card de resumo (direita) */
+.pdv-summary-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 18;
+    -fx-padding: 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.06), 18, 0, 0, 6);
+}
+.pdv-summary-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 17px;
+    -fx-text-fill: -text-primary;
+}
+.pdv-summary-value {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-primary;
+}
+.pdv-total-label {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 17px;
+    -fx-text-fill: -text-primary;
+}
+
+/* Botões de quantidade (+ / −) */
+.pdv-qty-btn {
+    -fx-min-width: 44px;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 18px;
+    -fx-padding: 8 14 8 14;
+}
+
+/* Linha não vendável na busca de produtos */
+.pdv-busca-nao-vendavel { -fx-opacity: 0.5; }
+
+/* ============================================================================
+ * ESTADOS DE ESTOQUE (texto semântico)
+ * ========================================================================== */
+.estoque-row-baixo  { -fx-text-fill: -warning; }
+.estoque-row-zerado { -fx-text-fill: -danger; }
+
+/* ============================================================================
+ * SEÇÕES / TÍTULOS DE GRUPO
+ * ========================================================================== */
+.dashboard-section-title, .config-section-title, .section-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -text-primary;
+}
+
+/* ============================================================================
+ * KPI (dashboard)
+ * ========================================================================== */
+.dashboard-kpi-row { -fx-spacing: 16; }
+.dashboard-kpi-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 16;
+    -fx-padding: 18 20 18 20;
+    -fx-spacing: 6;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 16, 0, 0, 5);
+}
+.dashboard-kpi-value {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 26px;
+    -fx-text-fill: -text-primary;
+}
+.dashboard-reports-row { -fx-spacing: 10; }
+
+/* ============================================================================
+ * BADGES (status em pílula) — disponível para uso futuro/consistência
+ * ========================================================================== */
+.badge {
+    -fx-background-radius: 980;
+    -fx-padding: 3 10 3 10;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11px;
+}
+.badge-success { -fx-background-color: -success-tint; -fx-text-fill: -success; }
+.badge-warning { -fx-background-color: -warning-tint; -fx-text-fill: -warning; }
+.badge-danger  { -fx-background-color: -danger-tint;  -fx-text-fill: -danger; }
+.badge-neutral { -fx-background-color: -fill-secondary; -fx-text-fill: -text-secondary; }

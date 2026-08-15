@@ -24,6 +24,8 @@
     </top>
     <left>
         <VBox fx:id="navRail" styleClass="nav-rail">
+            <Button fx:id="btnToggleNav" styleClass="nav-toggle" maxWidth="Infinity"
+                    onAction="#onToggleNav"/>
             <Button fx:id="btnVendas" text="Vendas" onAction="#onNavVendas"
                     maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
             <Button fx:id="btnEstoque" text="Estoque" onAction="#onNavEstoque"
@@ -39,6 +41,8 @@
             <Button fx:id="btnConfiguracoes" text="Configurações" onAction="#onNavConfiguracoes"
                     maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
             <Button fx:id="btnUsuarios" text="Usuários" onAction="#onNavUsuarios"
+                    maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
+            <Button fx:id="btnAuditoria" text="Auditoria" onAction="#onNavAuditoria"
                     maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
         </VBox>
     </left>

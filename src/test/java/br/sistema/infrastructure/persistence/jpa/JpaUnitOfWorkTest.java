@@ -14,7 +14,7 @@ class JpaUnitOfWorkTest {
     @Test
     void constructsWithEmfProvider() {
         var config = new DatabaseConfig(
-                "jdbc:postgresql://127.0.0.1:1/nonexistent",
+                "jdbc:sqlite::memory:",
                 "sistema",
                 "",
                 2,

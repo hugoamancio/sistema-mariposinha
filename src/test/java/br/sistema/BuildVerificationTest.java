@@ -34,7 +34,7 @@ class BuildVerificationTest {
         assertNotNull(Class.forName("br.sistema.domain.model.backup.BackupRegras"));
         assertNotNull(Class.forName("br.sistema.domain.model.auditoria.AuditoriaRegras"));
         assertNotNull(Class.forName("br.sistema.application.port.backup.LocalBackupPort"));
-        assertNotNull(Class.forName("br.sistema.infrastructure.backup.PgDumpLocalBackupAdapter"));
+        assertNotNull(Class.forName("br.sistema.infrastructure.backup.SqliteBackupAdapter"));
         assertNotNull(Class.forName("br.sistema.application.service.BackupService"));
         assertNotNull(Class.forName("br.sistema.application.port.backup.BackupExternoPort"));
         assertNotNull(Class.forName("br.sistema.application.service.AuditoriaConsultaService"));

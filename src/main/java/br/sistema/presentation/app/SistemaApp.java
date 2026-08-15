@@ -47,7 +47,8 @@ public class SistemaApp extends Application {
                 alert.setTitle("Erro de inicialização");
                 alert.setHeaderText("Não foi possível iniciar o sistema");
                 alert.setContentText(
-                        "Verifique PostgreSQL, credenciais e migrações (mvn exec:java -Dexec.args=\"--migrate\").\n\n"
+                        "Verifique se a pasta data/ é gravável e se as migrações foram aplicadas "
+                                + "(java -jar ... --migrate).\n\n"
                                 + e.getMessage());
                 alert.showAndWait();
                 Platform.exit();

@@ -195,7 +195,7 @@ public final class Bootstrap {
             log.warn("Database health: {} ({} ms)", health.message(), health.latencyMs());
             if (authTest || produtoTest || estoqueTest || vendaTest || pagamentoTest || fiscalTest
                     || etiquetaTest || dashboardTest || backupTest) {
-                System.err.println("Database unavailable — run PostgreSQL and apply migrations before CLI tests");
+                System.err.println("Database unavailable — apply migrations (java -jar ... --migrate) before CLI tests");
                 context.shutdown();
                 System.exit(1);
             }
@@ -295,7 +295,7 @@ public final class Bootstrap {
             context.authenticationService().logout();
         } catch (RuntimeException e) {
             System.err.println("Backup test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running, pg_dump on PATH, and migrations applied.");
+            System.err.println("Ensure the data/ folder is writable and migrations were applied (--migrate).");
             throw e;
         }
     }
@@ -311,7 +311,7 @@ public final class Bootstrap {
             System.out.println("Auth test: logout OK");
         } catch (RuntimeException e) {
             System.err.println("Auth test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running, database exists, and V2 seed migration applied.");
+            System.err.println("Ensure the SQLite database exists and the V2 seed migration was applied.");
             System.err.println("Dev seed login: " + login + " (password documented in V2 migration comment)");
             throw e;
         }
@@ -353,7 +353,7 @@ public final class Bootstrap {
             System.out.println("Produto test: logout OK");
         } catch (RuntimeException e) {
             System.err.println("Produto test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -402,7 +402,7 @@ public final class Bootstrap {
             System.out.println("Estoque test: logout OK");
         } catch (RuntimeException e) {
             System.err.println("Estoque test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -459,7 +459,7 @@ public final class Bootstrap {
             System.out.println("pagamento-test OK");
         } catch (RuntimeException e) {
             System.err.println("Pagamento test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -504,7 +504,7 @@ public final class Bootstrap {
             System.out.println("etiqueta-test OK — etiqueta " + etiqueta.codigo());
         } catch (RuntimeException e) {
             System.err.println("Etiqueta test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -532,7 +532,7 @@ public final class Bootstrap {
             System.out.println("dashboard-test OK — snapshot + PDF estoque");
         } catch (RuntimeException e) {
             System.err.println("Dashboard test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -582,7 +582,7 @@ public final class Bootstrap {
             context.authenticationService().logout();
         } catch (RuntimeException e) {
             System.err.println("Fiscal test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }
@@ -634,7 +634,7 @@ public final class Bootstrap {
             System.out.println("venda-test OK");
         } catch (RuntimeException e) {
             System.err.println("Venda test failed: " + e.getMessage());
-            System.err.println("Ensure PostgreSQL is running and migrations applied (java -jar ... --migrate)");
+            System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
             throw e;
         }
     }

@@ -1,3 +1,4 @@
-.notas-fiscais-toolbar {
-    -fx-padding: 0 0 4 0;
-}
+/*
+ * Notas fiscais — específicos. A toolbar usa .notas-fiscais-toolbar
+ * (definida no design system central: styles/components.css).
+ */

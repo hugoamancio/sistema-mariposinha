@@ -14,11 +14,12 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.sistema.presentation.dashboard.DashboardController"
-      spacing="12" stylesheets="@../css/dashboard.css">
+      styleClass="dashboard-root" spacing="20" stylesheets="@../css/dashboard.css">
     <padding>
-        <Insets top="8" right="8" bottom="8" left="8"/>
+        <Insets top="4" right="4" bottom="4" left="4"/>
     </padding>
-    <HBox styleClass="dashboard-kpi-row" spacing="12">
+    <Label text="Dashboard" styleClass="text-title-1"/>
+    <HBox styleClass="dashboard-kpi-row" spacing="16">
         <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
             <Label text="Faturamento hoje" styleClass="app-label-muted"/>
             <Label fx:id="faturamentoDiaLabel" styleClass="dashboard-kpi-value"/>

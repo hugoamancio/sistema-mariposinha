@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.auditoria.AuditoriaController"
+      styleClass="auditoria-root" spacing="16">
+    <padding>
+        <Insets top="4" right="4" bottom="4" left="4"/>
+    </padding>
+    <Label text="Auditoria" styleClass="text-title-1"/>
+    <FlowPane hgap="10" vgap="10">
+        <VBox spacing="4">
+            <Label text="Período" styleClass="app-label-muted"/>
+            <ComboBox fx:id="cmbPeriodo" prefWidth="180"/>
+        </VBox>
+        <VBox spacing="4">
+            <Label text="Ação" styleClass="app-label-muted"/>
+            <ComboBox fx:id="cmbAcao" prefWidth="220"/>
+        </VBox>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="Buscar" styleClass="app-label-muted"/>
+            <AppTextField fx:id="buscaField" promptText="Usuário, entidade ou detalhes…" prefWidth="260"/>
+        </VBox>
+        <VBox spacing="4">
+            <Label text=" " styleClass="app-label-muted"/>
+            <AppButton fx:id="btnAtualizar" text="Atualizar" styleClass="app-button app-button-secondary"/>
+        </VBox>
+    </FlowPane>
+    <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
+    <HBox alignment="CENTER_LEFT" spacing="8">
+        <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+        <Region HBox.hgrow="ALWAYS"/>
+    </HBox>
+</VBox>

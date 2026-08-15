@@ -5,6 +5,7 @@ import br.sistema.presentation.app.UiContext;
 import br.sistema.presentation.component.AppButton;
 import br.sistema.presentation.component.AppTableView;
 import br.sistema.presentation.component.AppTextField;
+import javafx.animation.PauseTransition;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
@@ -12,53 +13,53 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableRow;
+import javafx.util.Duration;
 
 import java.util.List;
 import java.util.function.BooleanSupplier;
 
+/**
+ * Diálogo de busca de produtos do PDV com pesquisa em tempo real (debounce).
+ * A busca dispara automaticamente enquanto o usuário digita — sem botão.
+ */
 public class PdvBuscaDialogController {
 
-    @FXML
-    private AppTextField searchField;
-
-    @FXML
-    private AppButton btnPesquisar;
-
-    @FXML
-    private AppTableView<PdvBuscaRow> tabela;
-
-    @FXML
-    private AppButton btnCancelar;
-
-    @FXML
-    private AppButton btnAdicionar;
-
-    @FXML
-    private Label statusLabel;
+    @FXML private AppTextField searchField;
+    @FXML private AppTableView<PdvBuscaRow> tabela;
+    @FXML private AppButton btnCancelar;
+    @FXML private AppButton btnAdicionar;
+    @FXML private Label statusLabel;
 
     private final ObservableList<PdvBuscaRow> rows = FXCollections.observableArrayList();
     private Runnable onAdicionar = () -> {};
     private BooleanSupplier onCancelar = () -> true;
 
+    private PauseTransition debounce;
+    /** Sequência para descartar respostas de buscas obsoletas (digitação rápida). */
+    private long searchSeq;
+
     @FXML
     void initialize() {
         configureTable();
         tabela.setItems(rows);
-        btnPesquisar.setOnAction(e -> pesquisar());
-        searchField.setOnAction(e -> pesquisar());
-        btnCancelar.setOnAction(e -> onCancelar.getAsBoolean());
-        btnAdicionar.setOnAction(e -> {
-            PdvBuscaRow selected = tabela.getSelectionModel().getSelectedItem();
-            if (selected == null) {
-                statusLabel.setText("Selecione um produto");
-                return;
-            }
-            if (!selected.vendavel()) {
-                statusLabel.setText("Produto não disponível para venda");
-                return;
-            }
-            onAdicionar.run();
+
+        debounce = new PauseTransition(Duration.millis(350));
+        debounce.setOnFinished(e -> pesquisar());
+        searchField.textProperty().addListener((obs, old, value) -> {
+            statusLabel.setText("Digitando…");
+            debounce.playFromStart();
         });
+        // ENTER: adiciona o item selecionado (ou o primeiro vendável, se houver).
+        searchField.setOnAction(e -> adicionarRapido());
+
+        btnCancelar.setOnAction(e -> onCancelar.getAsBoolean());
+        btnAdicionar.setOnAction(e -> confirmarAdicionar());
+        tabela.setOnMouseClicked(e -> {
+            if (e.getClickCount() == 2) {
+                confirmarAdicionar();
+            }
+        });
+
         pesquisar();
     }
 
@@ -71,9 +72,32 @@ public class PdvBuscaDialogController {
         return tabela.getSelectionModel().getSelectedItem();
     }
 
+    private void confirmarAdicionar() {
+        PdvBuscaRow selected = tabela.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Selecione um produto");
+            return;
+        }
+        if (!selected.vendavel()) {
+            statusLabel.setText("Produto não disponível para venda");
+            return;
+        }
+        onAdicionar.run();
+    }
+
+    /** ENTER no campo de busca: adiciona o selecionado ou o primeiro resultado vendável. */
+    private void adicionarRapido() {
+        if (tabela.getSelectionModel().getSelectedItem() == null) {
+            rows.stream().filter(PdvBuscaRow::vendavel).findFirst()
+                    .ifPresent(r -> tabela.getSelectionModel().select(r));
+        }
+        confirmarAdicionar();
+    }
+
     private void pesquisar() {
         String termo = searchField.getText();
-        statusLabel.setText("Buscando...");
+        final long seq = ++searchSeq;
+        statusLabel.setText("Buscando…");
         Task<List<PdvBuscaRow>> task = new Task<>() {
             @Override
             protected List<PdvBuscaRow> call() {
@@ -82,10 +106,23 @@ public class PdvBuscaDialogController {
             }
         };
         task.setOnSucceeded(e -> javafx.application.Platform.runLater(() -> {
+            if (seq != searchSeq) {
+                return; // resultado obsoleto — uma busca mais recente já foi disparada
+            }
             rows.setAll(task.getValue());
-            statusLabel.setText(rows.size() + " produto(s)");
+            if (rows.isEmpty()) {
+                statusLabel.setText(termo == null || termo.isBlank()
+                        ? "Nenhum produto cadastrado"
+                        : "Nenhum produto encontrado para \"" + termo.trim() + "\"");
+            } else {
+                statusLabel.setText(rows.size() + " produto(s)");
+            }
         }));
-        task.setOnFailed(e -> javafx.application.Platform.runLater(() -> statusLabel.setText("Erro na busca")));
+        task.setOnFailed(e -> javafx.application.Platform.runLater(() -> {
+            if (seq == searchSeq) {
+                statusLabel.setText("Erro na busca. Tente novamente.");
+            }
+        }));
         Thread.startVirtualThread(task);
     }
 

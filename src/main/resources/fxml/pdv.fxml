@@ -2,46 +2,74 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import br.sistema.presentation.component.AppButton?>
 <?import br.sistema.presentation.component.AppTableView?>
 <?import br.sistema.presentation.component.AppTextField?>
 
-<BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="br.sistema.presentation.venda.PdvController">
+<BorderPane fx:id="pdvRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.sistema.presentation.venda.PdvController" styleClass="pdv-root">
     <top>
-        <HBox styleClass="pdv-toolbar" spacing="8" alignment="CENTER_LEFT">
-            <padding>
-                <Insets top="8" right="8" bottom="8" left="8"/>
-            </padding>
-            <AppTextField fx:id="scanField" styleClass="pdv-scan-field" promptText="Bipar ou digitar código de barras"
-                          HBox.hgrow="ALWAYS"/>
-            <AppButton fx:id="btnBuscar" text="Buscar produto"/>
-            <Label fx:id="statusLabel" styleClass="app-label-muted"/>
-        </HBox>
+        <VBox styleClass="pdv-scan-bar" spacing="10">
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <AppTextField fx:id="scanField" styleClass="pdv-scan-field"
+                              promptText="Escaneie ou digite o código de barras…" HBox.hgrow="ALWAYS"/>
+                <AppButton fx:id="btnBuscar" text="Buscar produto (F4)"
+                           styleClass="app-button app-button-secondary"/>
+            </HBox>
+            <Label fx:id="scanStatus" styleClass="pdv-status pdv-status-ready"
+                   text="● Leitor pronto — escaneie ou digite o código"/>
+        </VBox>
     </top>
     <center>
-        <HBox spacing="16">
+        <HBox spacing="20">
             <padding>
-                <Insets top="0" right="8" bottom="8" left="8"/>
+                <Insets top="18" right="0" bottom="0" left="0"/>
             </padding>
-            <AppTableView fx:id="tabelaCarrinho" HBox.hgrow="ALWAYS"/>
-            <VBox spacing="12" prefWidth="280" alignment="TOP_RIGHT">
-                <Label text="Subtotal"/>
-                <Label fx:id="lblSubtotal" styleClass="app-label"/>
-                <Label text="Desconto"/>
-                <Label fx:id="lblDesconto" styleClass="app-label"/>
-                <Label text="Total"/>
-                <Label fx:id="lblTotal" styleClass="pdv-total-destaque"/>
+            <VBox spacing="12" HBox.hgrow="ALWAYS">
+                <HBox alignment="CENTER_LEFT" spacing="8">
+                    <Label text="Itens da venda" styleClass="section-title"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="itensCountLabel" styleClass="app-label-muted" text="0 itens"/>
+                </HBox>
+                <AppTableView fx:id="tabelaCarrinho" VBox.vgrow="ALWAYS"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <AppButton fx:id="btnMenos" text="−" styleClass="app-button app-button-secondary pdv-qty-btn"/>
+                    <AppButton fx:id="btnMais" text="+" styleClass="app-button app-button-secondary pdv-qty-btn"/>
+                    <AppButton fx:id="btnRemoverItem" text="Remover item"
+                               styleClass="app-button app-button-secondary"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label text="Duplo clique numa linha para +1" styleClass="app-label-muted"/>
+                </HBox>
+            </VBox>
+            <VBox styleClass="pdv-summary-card" spacing="14" prefWidth="320" minWidth="300">
+                <Label text="Resumo da venda" styleClass="pdv-summary-title"/>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Subtotal" styleClass="app-label-muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Label fx:id="lblSubtotal" styleClass="pdv-summary-value" text="R$ 0,00"/>
+                </HBox>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Desconto" styleClass="app-label-muted" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Label fx:id="lblDesconto" styleClass="pdv-summary-value" text="R$ 0,00"/>
+                </HBox>
                 <HBox spacing="8" alignment="CENTER_LEFT">
                     <AppTextField fx:id="descontoField" promptText="Desconto (R$)" HBox.hgrow="ALWAYS"/>
-                    <AppButton fx:id="btnAplicarDesconto" text="Aplicar"/>
+                    <AppButton fx:id="btnAplicarDesconto" text="Aplicar" minWidth="92"
+                               styleClass="app-button app-button-secondary"/>
                 </HBox>
-                <AppButton fx:id="btnRemoverItem" text="Remover item"/>
-                <AppButton fx:id="btnCancelarVenda" text="Cancelar venda"/>
-                <AppButton fx:id="btnFinalizar" text="Pagamento (F2)"/>
+                <Separator/>
+                <HBox alignment="CENTER_LEFT">
+                    <Label text="Total" styleClass="pdv-total-label" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                    <Label fx:id="lblTotal" styleClass="pdv-total-destaque" text="R$ 0,00"/>
+                </HBox>
+                <AppButton fx:id="btnFinalizar" text="Finalizar (F8)" maxWidth="Infinity"
+                           styleClass="app-button app-button-large app-button-primary"/>
+                <AppButton fx:id="btnCancelarVenda" text="Cancelar venda" maxWidth="Infinity"
+                           styleClass="app-button app-button-secondary"/>
             </VBox>
         </HBox>
     </center>

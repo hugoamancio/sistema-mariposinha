@@ -1,3 +1,14 @@
-.etiquetas-toolbar {
-    -fx-spacing: 8;
+/*
+ * Etiquetas — específicos. A toolbar usa .etiquetas-toolbar
+ * (definida no design system central: styles/components.css).
+ */
+.etiquetas-root { -fx-background-color: -bg-canvas; }
+
+/* Código de etiqueta clicável (copia para a área de transferência) */
+.codigo-copiavel {
+    -fx-text-fill: -accent;
+    -fx-font-family: "Inter SemiBold";
+}
+.codigo-copiavel:hover {
+    -fx-underline: true;
 }

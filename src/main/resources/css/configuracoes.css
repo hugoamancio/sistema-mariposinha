@@ -1,4 +1,4 @@
-.config-section-title {
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-}
+/*
+ * Configurações — específicos. Títulos de seção usam .config-section-title
+ * (definido no design system central: styles/components.css).
+ */

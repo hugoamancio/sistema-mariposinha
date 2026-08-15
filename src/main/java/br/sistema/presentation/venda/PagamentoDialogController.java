@@ -32,7 +32,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 public class PagamentoDialogController {
 
@@ -79,8 +79,12 @@ public class PagamentoDialogController {
 
     private final ObservableList<PagamentoLinhaRow> linhas = FXCollections.observableArrayList();
     private BigDecimal totalVenda = BigDecimal.ZERO;
-    private BiConsumer<Boolean, String> onClosed;
+    private Consumer<ResultadoPagamento> onClosed;
     private boolean busy;
+
+    /** Resultado do diálogo: sucesso, mensagem e a venda concluída (para o recibo). */
+    public record ResultadoPagamento(boolean sucesso, String mensagem, Venda venda) {
+    }
 
     @FXML
     void initialize() {
@@ -101,12 +105,12 @@ public class PagamentoDialogController {
         cmbForma.getSelectionModel().selectedItemProperty().addListener((obs, old, forma) -> atualizarCamposPorForma(forma));
         btnAdicionarPagamento.setOnAction(e -> adicionarPagamento());
         btnConfirmar.setOnAction(e -> confirmar());
-        btnCancelar.setOnAction(e -> fechar(false, null));
+        btnCancelar.setOnAction(e -> fechar(false, null, null));
         btnConfirmar.setDisable(true);
         atualizarCamposPorForma(cmbForma.getValue());
     }
 
-    public static void show(Window owner, BigDecimal totalVenda, BiConsumer<Boolean, String> onClosed) {
+    public static void show(Window owner, BigDecimal totalVenda, Consumer<ResultadoPagamento> onClosed) {
         try {
             FXMLLoader loader = new FXMLLoader(
                     PagamentoDialogController.class.getResource("/fxml/pagamento-dialog.fxml"));
@@ -114,9 +118,9 @@ public class PagamentoDialogController {
             PagamentoDialogController controller = loader.getController();
             StackPane host = PdvUiSupport.modalHost(owner.getScene());
             Runnable dismiss = () -> host.getChildren().removeIf(n -> n.getStyleClass().contains("app-modal-overlay"));
-            controller.init(totalVenda, (success, message) -> {
+            controller.init(totalVenda, resultado -> {
                 dismiss.run();
-                onClosed.accept(success, message);
+                onClosed.accept(resultado);
             });
             AppModal.show(host, "Pagamento", root, null);
         } catch (IOException e) {
@@ -124,7 +128,7 @@ public class PagamentoDialogController {
         }
     }
 
-    void init(BigDecimal total, BiConsumer<Boolean, String> onClosed) {
+    void init(BigDecimal total, Consumer<ResultadoPagamento> onClosed) {
         this.totalVenda = total != null ? total : BigDecimal.ZERO;
         this.onClosed = onClosed;
         lblTotalVenda.setText(BRL.format(this.totalVenda));
@@ -200,7 +204,7 @@ public class PagamentoDialogController {
         };
         task.setOnSucceeded(e -> Platform.runLater(() -> {
             Venda venda = task.getValue();
-            fechar(true, mensagemNotaPosPagamento(venda));
+            fechar(true, mensagemNotaPosPagamento(venda), venda);
         }));
         task.setOnFailed(e -> Platform.runLater(() -> {
             setBusy(false);
@@ -244,10 +248,10 @@ public class PagamentoDialogController {
         }
     }
 
-    private void fechar(boolean success, String message) {
+    private void fechar(boolean success, String message, Venda venda) {
         linhas.clear();
         if (onClosed != null) {
-            onClosed.accept(success, message);
+            onClosed.accept(new ResultadoPagamento(success, message, venda));
         }
     }
 

@@ -91,6 +91,35 @@ public final class EtiquetaService {
         );
     }
 
+    /**
+     * Prepara os dados de uma etiqueta para geração de PDF. Diferente de
+     * {@link #prepararImpressao}, é somente-leitura e não aplica a trava de
+     * "imprimir uma única vez" — um PDF pode ser gerado quantas vezes for preciso.
+     */
+    public DadosEtiquetaImpressao prepararDadosPdf(Long etiquetaId) {
+        authorizationService.require(Permissao.CONSULTAR_PRODUTO);
+
+        Etiqueta etiqueta = etiquetaRepository.findById(etiquetaId)
+                .orElseThrow(() -> new IllegalArgumentException("Etiqueta não encontrada"));
+        Long produtoId = etiqueta.produtoId()
+                .orElseThrow(() -> new IllegalArgumentException("Etiqueta sem produto associado"));
+        Produto produto = produtoRepository.findById(produtoId)
+                .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado"));
+
+        String conteudo = EtiquetaRegras.resolverConteudoCodigoBarras(produto.codigoBarras(), produto.codigo());
+        EtiquetaRegras.validarConteudoCodigoBarras(conteudo);
+        byte[] png = codigoBarrasPort.gerarCode128Png(conteudo, 240, 80);
+
+        return new DadosEtiquetaImpressao(
+                etiqueta.id(),
+                etiqueta.codigo(),
+                produto.nome(),
+                produto.codigo(),
+                produto.precoVenda(),
+                png
+        );
+    }
+
     public void registrarImpressaoConcluida(Long etiquetaId, boolean reimpressao) {
         authorizationService.require(Permissao.CONSULTAR_PRODUTO);
         SessionContext session = sessionManager.requireCurrent();

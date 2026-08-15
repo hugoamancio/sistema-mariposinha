@@ -8,6 +8,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.sql.DataSource;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 
 /**
@@ -70,6 +73,7 @@ public final class HikariDataSourceProvider implements DataSourceProvider {
     }
 
     private HikariDataSource createDataSource() {
+        ensureSqliteDirectory(config.jdbcUrl());
         HikariConfig hikariConfig = new HikariConfig();
         hikariConfig.setJdbcUrl(config.jdbcUrl());
         hikariConfig.setUsername(config.username());
@@ -80,6 +84,32 @@ public final class HikariDataSourceProvider implements DataSourceProvider {
         hikariConfig.setAutoCommit(false);
         hikariConfig.setInitializationFailTimeout(-1);
         return new HikariDataSource(hikariConfig);
+    }
+
+    /**
+     * Cria a pasta que conterá o arquivo SQLite, se ainda não existir. O driver
+     * cria o arquivo do banco automaticamente, mas não os diretórios pais.
+     */
+    private static void ensureSqliteDirectory(String jdbcUrl) {
+        if (jdbcUrl == null || !jdbcUrl.startsWith("jdbc:sqlite:")) {
+            return;
+        }
+        String remainder = jdbcUrl.substring("jdbc:sqlite:".length());
+        int queryIndex = remainder.indexOf('?');
+        String filePath = (queryIndex >= 0 ? remainder.substring(0, queryIndex) : remainder).trim();
+        if (filePath.isEmpty() || ":memory:".equals(filePath)) {
+            return;
+        }
+        Path parent = Path.of(filePath).toAbsolutePath().getParent();
+        if (parent == null) {
+            return;
+        }
+        try {
+            Files.createDirectories(parent);
+        } catch (IOException e) {
+            throw new IllegalStateException(
+                    "Não foi possível criar a pasta do banco SQLite: " + parent, e);
+        }
     }
 
     String jdbcUrl() {

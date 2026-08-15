@@ -4,18 +4,29 @@
 <?import br.sistema.presentation.component.AppLabel?>
 <?import br.sistema.presentation.component.AppPasswordField?>
 <?import br.sistema.presentation.component.AppTextField?>
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <StackPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-           fx:controller="br.sistema.presentation.login.LoginController">
-    <VBox fx:id="loginCard" styleClass="login-card" alignment="CENTER" spacing="12">
-        <AppLabel text="Sistema Loja" styleClass="app-label-title"/>
-        <AppTextField fx:id="loginField" promptText="Usuário"/>
-        <AppPasswordField fx:id="passwordField" promptText="Senha"/>
+           fx:controller="br.sistema.presentation.login.LoginController"
+           styleClass="app-login-root">
+    <VBox fx:id="loginCard" styleClass="login-card" alignment="CENTER_LEFT" spacing="18"
+          maxWidth="400" maxHeight="-Infinity">
+        <VBox spacing="4">
+            <AppLabel text="Sistema Loja" styleClass="app-label-title"/>
+            <AppLabel text="Entre para continuar" styleClass="app-label-muted"/>
+        </VBox>
+        <VBox spacing="10">
+            <AppLabel text="Usuário" styleClass="app-label-muted"/>
+            <AppTextField fx:id="loginField" promptText="Digite seu usuário" maxWidth="Infinity"/>
+        </VBox>
+        <VBox spacing="10">
+            <AppLabel text="Senha" styleClass="app-label-muted"/>
+            <AppPasswordField fx:id="passwordField" promptText="Digite sua senha" maxWidth="Infinity"/>
+        </VBox>
         <AppLabel fx:id="errorLabel"/>
         <AppButton fx:id="btnEntrar" text="Entrar" onAction="#onLogin"
-                   styleClass="app-button app-button-primary"/>
+                   maxWidth="Infinity"
+                   styleClass="app-button app-button-large app-button-primary"/>
     </VBox>
 </StackPane>

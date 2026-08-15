@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import br.sistema.presentation.component.AppButton?>
 <?import br.sistema.presentation.component.AppTableView?>
@@ -10,18 +10,14 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.sistema.presentation.venda.PdvBuscaDialogController"
-      spacing="12" prefWidth="520" prefHeight="400">
-    <padding>
-        <Insets top="8" right="8" bottom="8" left="8"/>
-    </padding>
-    <HBox spacing="8" alignment="CENTER_LEFT">
-        <AppTextField fx:id="searchField" promptText="Nome ou código" HBox.hgrow="ALWAYS"/>
-        <AppButton fx:id="btnPesquisar" text="Pesquisar"/>
-    </HBox>
+      spacing="14" prefWidth="560" prefHeight="440">
+    <AppTextField fx:id="searchField" styleClass="pdv-busca-field"
+                  promptText="Buscar por nome, código ou código de barras…"/>
     <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
-    <HBox spacing="8" alignment="CENTER_RIGHT">
-        <AppButton fx:id="btnCancelar" text="Cancelar"/>
-        <AppButton fx:id="btnAdicionar" text="Adicionar"/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label fx:id="statusLabel" styleClass="app-label-muted" text="Digite para buscar"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <AppButton fx:id="btnCancelar" text="Cancelar" styleClass="app-button app-button-secondary"/>
+        <AppButton fx:id="btnAdicionar" text="Adicionar" styleClass="app-button app-button-primary"/>
     </HBox>
-    <Label fx:id="statusLabel" styleClass="app-label-muted"/>
 </VBox>

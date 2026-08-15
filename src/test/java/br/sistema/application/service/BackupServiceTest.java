@@ -43,7 +43,7 @@ class BackupServiceTest {
         sessionManager.open(adminSession);
 
         DatabaseConfig db = new DatabaseConfig(
-                "jdbc:postgresql://localhost:5432/sistema",
+                "jdbc:sqlite:data/sistema.db",
                 "sistema",
                 "",
                 10,

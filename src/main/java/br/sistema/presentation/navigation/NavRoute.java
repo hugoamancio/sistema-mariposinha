@@ -8,7 +8,8 @@ public enum NavRoute {
     CONFIGURACOES("Configurações", "⚙", 0),
     USUARIOS("Usuários", "👤", 3),
     NOTAS_FISCAIS("Notas fiscais", "🧾", 0),
-    ETIQUETAS("Etiquetas", "🏷", 0);
+    ETIQUETAS("Etiquetas", "🏷", 0),
+    AUDITORIA("Auditoria", "🕓", 0);
 
     private final String label;
     private final String iconName;
