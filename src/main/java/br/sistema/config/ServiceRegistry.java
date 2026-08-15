@@ -270,6 +270,7 @@ public final class ServiceRegistry {
         VendaService vendaService = new VendaService(
                 vendaRepository,
                 produtoRepository,
+                etiquetaRepository,
                 concluirVendaPort,
                 authorizationService,
                 sessionManager,

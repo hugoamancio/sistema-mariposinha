@@ -1,4 +1,18 @@
 /*
- * Notas fiscais — específicos. A toolbar usa .notas-fiscais-toolbar
- * (definida no design system central: styles/components.css).
+ * Notas fiscais — apenas específicos desta tela. Tipografia, tabela, botões e
+ * badges vêm do design system central (styles/base.css e styles/components.css).
  */
+
+.notas-fiscais-root {
+    -fx-background-color: transparent;
+}
+
+/* Faixa de aviso quando a emissão fiscal ainda não está configurada. */
+.nf-aviso {
+    -fx-background-color: -warning-tint;
+    -fx-text-fill: -warning;
+    -fx-background-radius: 12;
+    -fx-padding: 12 16 12 16;
+    -fx-font-family: "Inter";
+    -fx-font-size: 13px;
+}

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+
+<!--
+  Tela de venda concluída. Hierarquia deliberada: o total domina, valor pago e
+  troco vêm em cards menores (o troco só aparece quando existe), a forma de
+  pagamento ganha ícone e o resto é texto de apoio.
+-->
+<VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="br.sistema.presentation.venda.VendaConcluidaController"
+      styleClass="vc-card" prefWidth="470" maxWidth="470" maxHeight="-Infinity">
+
+    <!-- Cabeçalho: confirmação, número e data/hora -->
+    <VBox styleClass="vc-header" alignment="CENTER" spacing="4">
+        <StackPane fx:id="iconeSucessoHost" styleClass="vc-success-badge"/>
+        <Label text="Venda concluída" styleClass="vc-title"/>
+        <Label fx:id="lblNumero" styleClass="vc-numero"/>
+        <Label fx:id="lblDataHora" styleClass="vc-datahora"/>
+        <Label fx:id="lblNota" styleClass="badge badge-neutral vc-nota" managed="false" visible="false"/>
+    </VBox>
+
+    <Region styleClass="vc-divider"/>
+
+    <!-- Total em destaque + valor pago/troco -->
+    <VBox styleClass="vc-bloco" spacing="10">
+        <VBox spacing="0">
+            <Label text="TOTAL" styleClass="vc-eyebrow"/>
+            <Label fx:id="lblTotal" styleClass="vc-total" text="R$ 0,00"/>
+            <Label fx:id="lblDesconto" styleClass="vc-desconto" managed="false" visible="false"/>
+        </VBox>
+        <HBox fx:id="boxPagamentoValores" spacing="10">
+            <VBox fx:id="boxValorPago" styleClass="vc-minicard" HBox.hgrow="ALWAYS">
+                <Label text="Valor pago" styleClass="vc-minicard-label"/>
+                <Label fx:id="lblValorPago" styleClass="vc-minicard-value" text="R$ 0,00"/>
+            </VBox>
+            <VBox fx:id="boxTroco" styleClass="vc-minicard vc-minicard-troco" HBox.hgrow="ALWAYS"
+                  managed="false" visible="false">
+                <Label text="TROCO" styleClass="vc-minicard-label vc-troco-label"/>
+                <Label fx:id="lblTroco" styleClass="vc-minicard-value vc-troco-value" text="R$ 0,00"/>
+            </VBox>
+        </HBox>
+    </VBox>
+
+    <Region styleClass="vc-divider"/>
+
+    <!-- Forma(s) de pagamento -->
+    <VBox styleClass="vc-bloco" spacing="6">
+        <Label fx:id="lblFormaTitulo" text="Forma de pagamento" styleClass="vc-eyebrow"/>
+        <VBox fx:id="boxFormas" spacing="4"/>
+    </VBox>
+
+    <Region styleClass="vc-divider"/>
+
+    <!-- Itens: resumo compacto, detalhamento sob demanda -->
+    <VBox styleClass="vc-bloco" spacing="8">
+        <HBox alignment="CENTER_LEFT" spacing="8">
+            <Label fx:id="lblItens" styleClass="vc-itens" text="0 produtos • 0 unidades"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <AppButton fx:id="btnVerDetalhes" text="Ver detalhes"
+                       styleClass="app-button app-button-ghost vc-link"/>
+        </HBox>
+        <ScrollPane fx:id="scrollDetalhes" styleClass="vc-detalhes-scroll"
+                    managed="false" visible="false" fitToWidth="true" maxHeight="170">
+            <VBox fx:id="boxDetalhes" styleClass="vc-detalhes" spacing="2"/>
+        </ScrollPane>
+    </VBox>
+
+    <!-- Feedback de impressão: discreto quando dá certo, acionável quando falha -->
+    <HBox fx:id="boxImpressao" styleClass="vc-impressao" alignment="CENTER_LEFT" spacing="10"
+          managed="false" visible="false">
+        <Label fx:id="lblStatusImpressao" styleClass="vc-impressao-status" wrapText="true"
+               HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <AppButton fx:id="btnTentarImprimir" text="Tentar novamente"
+                   styleClass="app-button app-button-secondary vc-retry"
+                   managed="false" visible="false"/>
+    </HBox>
+
+    <!-- Ações -->
+    <HBox styleClass="vc-acoes" spacing="10" alignment="CENTER_RIGHT">
+        <padding>
+            <Insets top="4"/>
+        </padding>
+        <AppButton fx:id="btnImprimirRecibo" text="Imprimir recibo"
+                   styleClass="app-button app-button-ghost vc-link"
+                   managed="false" visible="false"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <AppButton fx:id="btnNovaVenda" text="Nova venda" minWidth="170"
+                   styleClass="app-button app-button-large app-button-primary"/>
+    </HBox>
+</VBox>

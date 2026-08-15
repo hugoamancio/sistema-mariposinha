@@ -1,4 +1,22 @@
 /*
- * Configurações — específicos. Títulos de seção usam .config-section-title
- * (definido no design system central: styles/components.css).
+ * Configurações — apenas ajustes específicos desta tela.
+ *
+ * Tudo o mais (cards, títulos, rótulos, campos, botões, separadores) vem do
+ * design system central: styles/base.css e styles/components.css. Nada de
+ * componentes com aparência própria aqui — era exatamente isso que fazia a tela
+ * destoar do restante do sistema.
  */
+
+.configuracoes-root {
+    -fx-background-color: transparent;
+}
+.configuracoes-root > .viewport {
+    -fx-background-color: transparent;
+}
+
+/* Rótulo de campo dentro dos cards (menor que o título de seção). */
+.config-field-label {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-secondary;
+}

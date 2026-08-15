@@ -33,6 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -75,8 +76,50 @@ class NotaFiscalServiceTest {
         Optional<NotaFiscal> result = service.emitirParaVenda(1L);
         assertTrue(result.isPresent());
         assertEquals(StatusNotaFiscal.EMITIDA, result.get().status());
-        assertTrue(impressaoChamada.get());
         assertEquals(StatusNotaFiscal.EMITIDA, notaRepo.findByVendaId(1L).orElseThrow().status());
+    }
+
+    @Test
+    void emitirNaoImprime() {
+        // Regressão do PDV: emitir a nota junto com a conclusão da venda disparava
+        // a impressora sozinho, ou seja, confirmar o pagamento já imprimia. Emissão
+        // e impressão são passos separados; só o operador dispara o segundo.
+        service.emitirParaVenda(1L);
+
+        assertFalse(impressaoChamada.get());
+    }
+
+    @Test
+    void imprimirNotaDaVendaImprimeNotaJaEmitida() {
+        service.emitirParaVenda(1L);
+        assertFalse(impressaoChamada.get());
+
+        assertTrue(service.imprimirNotaDaVenda(1L));
+
+        assertTrue(impressaoChamada.get());
+    }
+
+    @Test
+    void imprimirNotaDaVendaPodeRepetirSemEmitirNovamente() {
+        // "Tentar imprimir novamente" não pode gerar uma segunda nota.
+        service.emitirParaVenda(1L);
+        String numeroEmitido = notaRepo.findByVendaId(1L).orElseThrow().numero();
+
+        assertTrue(service.imprimirNotaDaVenda(1L));
+        assertTrue(service.imprimirNotaDaVenda(1L));
+
+        NotaFiscal depois = notaRepo.findByVendaId(1L).orElseThrow();
+        assertEquals(numeroEmitido, depois.numero());
+        assertEquals(StatusNotaFiscal.EMITIDA, depois.status());
+    }
+
+    @Test
+    void imprimirNotaDaVendaSemNotaEmitidaNaoFaz() {
+        emissor.fail = true;
+        service.emitirParaVenda(1L);
+
+        assertFalse(service.imprimirNotaDaVenda(1L));
+        assertFalse(impressaoChamada.get());
     }
 
     @Test
@@ -85,6 +128,46 @@ class NotaFiscalServiceTest {
         Optional<NotaFiscal> result = service.emitirParaVenda(1L);
         assertTrue(result.isEmpty());
         assertEquals(StatusNotaFiscal.ERRO, notaRepo.findByVendaId(1L).orElseThrow().status());
+    }
+
+    @Test
+    void emissorLancandoExcecaoAindaRegistraNotaComErro() {
+        // Regressão: antes, uma exceção do emissor escapava e a venda ficava
+        // concluída sem nenhuma linha em nota_fiscal — invisível na tela de Notas
+        // fiscais e impossível de reprocessar.
+        emissor.throwOnEmit = true;
+
+        Optional<NotaFiscal> result = service.emitirParaVenda(1L);
+
+        assertTrue(result.isEmpty());
+        NotaFiscal registrada = notaRepo.findByVendaId(1L).orElseThrow();
+        assertEquals(StatusNotaFiscal.ERRO, registrada.status());
+    }
+
+    @Test
+    void falhaDeImpressaoNaoInvalidaNotaEmitida() {
+        // Nota autorizada não pode ser perdida por causa de impressora offline: o
+        // erro sobe para a tela oferecer nova tentativa, mas a nota segue emitida.
+        NotaFiscalImpressaoPort impressoraQuebrada = (nota, xml) -> {
+            throw new IllegalStateException("impressora offline");
+        };
+        NotaFiscalService comImpressoraQuebrada = new NotaFiscalService(
+                notaRepo, vendaRepo, produtoRepo, emissor, impressoraQuebrada,
+                new AuthorizationService(sessionManager), sessionManager,
+                new AuditoriaService(new br.sistema.application.support.InMemoryAuditoriaRepository()));
+
+        Optional<NotaFiscal> result = comImpressoraQuebrada.emitirParaVenda(1L);
+        assertTrue(result.isPresent());
+        assertEquals(StatusNotaFiscal.EMITIDA, result.get().status());
+
+        assertThrows(IllegalStateException.class, () -> comImpressoraQuebrada.imprimirNotaDaVenda(1L));
+
+        assertEquals(StatusNotaFiscal.EMITIDA, notaRepo.findByVendaId(1L).orElseThrow().status());
+    }
+
+    @Test
+    void statusIntegracaoRefleteOAdaptador() {
+        assertTrue(service.statusIntegracao().integracaoReal());
     }
 
     @Test
@@ -278,9 +361,13 @@ class NotaFiscalServiceTest {
 
     private static final class FakeFiscalEmissor implements FiscalEmissorPort {
         boolean fail;
+        boolean throwOnEmit;
 
         @Override
         public ResultadoEmissaoFiscal emit(DadosEmissaoFiscal dados) {
+            if (throwOnEmit) {
+                throw new IllegalStateException("conexão com a SEFAZ indisponível");
+            }
             if (fail) {
                 return new ResultadoEmissaoFiscal(false, Optional.empty(), Optional.empty(), Optional.of("erro stub"));
             }

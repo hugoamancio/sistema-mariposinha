@@ -1,9 +1,170 @@
 /*
  * Dashboard — estilos específicos.
- * A aparência de KPIs, títulos de seção e gráficos vive no design system central
- * (styles/theme.css, base.css, components.css). Mantido aqui apenas o que for
- * exclusivo desta tela.
+ * A base (cards, botões, tipografia) vem do design system central
+ * (styles/theme.css, base.css, components.css). Aqui fica só o que é desta tela:
+ * barra de filtros, cartão do gráfico, controle segmentado e blocos com barras.
  */
 .dashboard-root {
     -fx-background-color: -bg-canvas;
+}
+
+/* ---------------------------------------------------------------- topo ---- */
+.dash-topbar {
+    -fx-padding: 0 0 2 0;
+}
+.dash-menu {
+    -fx-background-color: -fill-secondary;
+    -fx-background-radius: 12;
+    -fx-text-fill: -text-primary;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 14px;
+    -fx-min-height: 40px;
+    -fx-padding: 0 14 0 14;
+    -fx-cursor: hand;
+}
+.dash-menu:hover { -fx-background-color: -fill-hover; }
+.dash-menu .arrow { -fx-background-color: -text-secondary; }
+
+/* ------------------------------------------------------------ KPI cards ---- */
+.kpi-titulo {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 13px;
+    -fx-font-family: "Inter Medium";
+}
+/* Comparação com o período anterior: presente, mas discreta. */
+.kpi-delta {
+    -fx-font-size: 11.5px;
+    -fx-text-fill: -text-tertiary;
+}
+.kpi-delta-alta   { -fx-text-fill: -success; }
+.kpi-delta-baixa  { -fx-text-fill: -danger; }
+.kpi-delta-neutro { -fx-text-fill: -text-tertiary; }
+
+/* --------------------------------------------------------------- gráfico ---- */
+.dash-chart-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 18;
+    -fx-padding: 18 20 12 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 16, 0, 0, 5);
+}
+.dash-chart-titulo {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-secondary;
+    -fx-font-family: "Inter Medium";
+}
+.dash-chart-valor {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 26px;
+    -fx-text-fill: -text-primary;
+}
+
+/* Área/linha únicas, sem excesso de cor: a tendência é o que importa. */
+.dash-chart { -fx-padding: 4 0 0 0; }
+.dash-chart .chart-plot-background { -fx-background-color: transparent; }
+.dash-chart .chart-vertical-grid-lines { -fx-stroke: transparent; }
+.dash-chart .chart-horizontal-grid-lines { -fx-stroke: -separator; -fx-stroke-dash-array: 2 4; }
+.dash-chart .axis {
+    -fx-tick-label-fill: -text-tertiary;
+    -fx-font-size: 11px;
+    -fx-border-color: transparent;
+}
+.dash-chart .axis:bottom { -fx-border-color: -separator transparent transparent transparent; }
+.dash-chart .default-color0.chart-series-area-line {
+    -fx-stroke: -accent;
+    -fx-stroke-width: 2.2px;
+}
+.dash-chart .default-color0.chart-series-area-fill {
+    -fx-fill: linear-gradient(to bottom, rgba(0,113,227,0.22), rgba(0,113,227,0.02));
+    -fx-stroke: transparent;
+}
+/* Pontos invisíveis, mas presentes para o tooltip aparecer no hover. */
+.dash-chart .chart-area-symbol {
+    -fx-background-color: transparent, transparent;
+    -fx-background-radius: 6px;
+    -fx-padding: 5px;
+}
+.dash-chart .chart-area-symbol:hover {
+    -fx-background-color: -accent, -bg-surface;
+    -fx-background-radius: 6px;
+    -fx-padding: 4px;
+}
+
+/* --------------------------------------------------- controle segmentado ---- */
+.segmented {
+    -fx-background-color: -fill-secondary;
+    -fx-background-radius: 10;
+    -fx-padding: 3;
+}
+.seg-item {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-secondary;
+    -fx-background-radius: 8;
+    -fx-min-height: 30px;
+    -fx-font-size: 13px;
+    -fx-padding: 4 14 4 14;
+    -fx-cursor: hand;
+}
+.seg-item:hover { -fx-background-color: rgba(255,255,255,0.6); -fx-text-fill: -text-primary; }
+.seg-item-ativo {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -text-primary;
+    -fx-font-family: "Inter SemiBold";
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 6, 0, 0, 1);
+}
+.seg-item-ativo:hover { -fx-background-color: -bg-surface; }
+.seg-item-pequeno { -fx-font-size: 11.5px; -fx-min-height: 26px; -fx-padding: 2 10 2 10; }
+
+/* ------------------------------------------------ blocos complementares ---- */
+.dash-bloco {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 18;
+    -fx-padding: 18 20 18 20;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.05), 16, 0, 0, 5);
+}
+.dash-bloco-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-primary;
+}
+.dash-linha { -fx-padding: 3 0 3 0; }
+.dash-linha-nome {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-primary;
+}
+.dash-linha-valor {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-primary;
+}
+.dash-linha-apoio {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-tertiary;
+}
+
+/* Barra discreta de proporção — informa sem virar um segundo gráfico. */
+.dash-barra-trilho {
+    -fx-background-color: -fill-secondary;
+    -fx-background-radius: 980;
+    -fx-min-height: 6px;
+    -fx-pref-height: 6px;
+    -fx-max-height: 6px;
+}
+.dash-barra {
+    -fx-background-color: -accent;
+    -fx-background-radius: 980;
+    -fx-min-height: 6px;
+    -fx-max-height: 6px;
+}
+
+/* ---------------------------------------------------------- estado vazio ---- */
+.dash-vazio { -fx-padding: 20; }
+.dash-vazio-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-secondary;
+}
+.dash-vazio-texto {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-tertiary;
+    -fx-wrap-text: true;
 }

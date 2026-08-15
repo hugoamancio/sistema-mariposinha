@@ -2,6 +2,7 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
@@ -14,15 +15,24 @@
 <BorderPane fx:id="pdvRoot" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
             fx:controller="br.sistema.presentation.venda.PdvController" styleClass="pdv-root">
     <top>
+        <!--
+          Campo único de entrada do PDV. Digitação, código de etiqueta, código de
+          barras, leitura por scanner e busca textual passam todos por aqui — não
+          existe mais um diálogo de busca separado. F4 apenas devolve o foco a
+          este campo.
+        -->
         <VBox styleClass="pdv-scan-bar" spacing="10">
             <HBox spacing="12" alignment="CENTER_LEFT">
                 <AppTextField fx:id="scanField" styleClass="pdv-scan-field"
-                              promptText="Escaneie ou digite o código de barras…" HBox.hgrow="ALWAYS"/>
-                <AppButton fx:id="btnBuscar" text="Buscar produto (F4)"
-                           styleClass="app-button app-button-secondary"/>
+                              promptText="Buscar produto, código ou escanear etiqueta…  (F4)"
+                              HBox.hgrow="ALWAYS"/>
+                <AppButton fx:id="btnAdicionar" text="Adicionar" minWidth="132"
+                           styleClass="app-button app-button-primary"/>
             </HBox>
             <Label fx:id="scanStatus" styleClass="pdv-status pdv-status-ready"
-                   text="● Leitor pronto — escaneie ou digite o código"/>
+                   text="● Leitor pronto — digite, busque ou escaneie"/>
+            <ListView fx:id="sugestoesList" styleClass="pdv-sugestoes"
+                      visible="false" managed="false" maxHeight="230"/>
         </VBox>
     </top>
     <center>

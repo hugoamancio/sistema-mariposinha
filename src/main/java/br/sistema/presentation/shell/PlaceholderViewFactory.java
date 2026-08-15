@@ -37,7 +37,7 @@ public final class PlaceholderViewFactory {
             return EnumSet.allOf(NavRoute.class);
         }
         return Arrays.stream(NavRoute.values())
-                .filter(r -> r != NavRoute.DASHBOARD && r != NavRoute.USUARIOS)
+                .filter(r -> r != NavRoute.DASHBOARD)
                 .collect(Collectors.toCollection(() -> EnumSet.noneOf(NavRoute.class)));
     }
 

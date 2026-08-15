@@ -19,8 +19,14 @@
     <HBox styleClass="etiquetas-toolbar" spacing="10" alignment="CENTER_LEFT">
         <AppTextField fx:id="searchProdutoField" promptText="Buscar produto (código ou nome)" HBox.hgrow="ALWAYS"/>
         <AppButton fx:id="btnGerar" text="Nova etiqueta" styleClass="app-button app-button-secondary"/>
-        <AppButton fx:id="btnGerarPdf" text="Gerar PDF" styleClass="app-button app-button-primary"/>
         <AppButton fx:id="btnAtualizar" text="Atualizar" styleClass="app-button app-button-secondary"/>
+    </HBox>
+    <!-- Ações de saída agrupadas: gerar arquivo ou mandar direto para a impressora. -->
+    <HBox styleClass="etiquetas-toolbar" spacing="10" alignment="CENTER_LEFT">
+        <AppButton fx:id="btnGerarPdf" text="Gerar PDF" styleClass="app-button app-button-secondary"/>
+        <AppButton fx:id="btnImprimir" text="Imprimir etiquetas" styleClass="app-button app-button-primary"/>
+        <Label text="Selecione uma ou várias etiquetas (Ctrl/Shift). Sem seleção, vale a lista inteira."
+               styleClass="app-label-muted"/>
     </HBox>
     <Label text="Dica: clique no código de uma etiqueta para copiá-lo." styleClass="app-label-muted"/>
     <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>

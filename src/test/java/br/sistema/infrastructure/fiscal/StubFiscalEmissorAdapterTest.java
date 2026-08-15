@@ -36,6 +36,15 @@ class StubFiscalEmissorAdapterTest {
         assertTrue(resultado.mensagemErro().isPresent());
     }
 
+    @Test
+    void status_reportaQueNaoHaIntegracaoReal() {
+        // A tela de Notas fiscais usa isso para avisar o operador em vez de
+        // exibir uma lista vazia sem explicação.
+        var status = new StubFiscalEmissorAdapter().status();
+        assertTrue(!status.integracaoReal());
+        assertTrue(!status.descricao().isBlank());
+    }
+
     private static DadosEmissaoFiscal sampleDados(String numeroNota) {
         return new DadosEmissaoFiscal(
                 1L,

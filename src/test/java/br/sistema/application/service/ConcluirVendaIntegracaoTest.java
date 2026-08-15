@@ -43,6 +43,7 @@ class ConcluirVendaIntegracaoTest {
         vendaService = new VendaService(
                 vendaRepository,
                 produtoRepository,
+                new VendaServiceTest.FakeEtiquetaRepository(),
                 concluirVendaPort,
                 authorizationService,
                 sessionManager,

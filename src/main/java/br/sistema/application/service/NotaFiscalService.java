@@ -76,7 +76,23 @@ public final class NotaFiscalService {
 
         Instant agora = Instant.now();
         DadosEmissaoFiscal dados = montarDadosEmissao(venda, numero, agora);
-        ResultadoEmissaoFiscal resultado = fiscalEmissorPort.emit(dados);
+
+        // Uma falha do emissor (rede, certificado, driver) não pode escapar daqui
+        // sem deixar rastro: se escapasse, a venda ficaria concluída e sem
+        // nenhuma linha em nota_fiscal — invisível na tela e impossível de
+        // reprocessar. Convertemos a exceção em um resultado de falha, que abaixo
+        // vira uma nota com status ERRO, visível e passível de nova tentativa.
+        ResultadoEmissaoFiscal resultado;
+        try {
+            resultado = fiscalEmissorPort.emit(dados);
+        } catch (RuntimeException ex) {
+            log.error("Emissor fiscal lançou exceção para venda {}", vendaId, ex);
+            resultado = new ResultadoEmissaoFiscal(
+                    false,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.of(mensagemLegivel(ex)));
+        }
 
         Instant criadoEm = existente.map(NotaFiscal::criadoEm).orElse(agora);
         Long notaId = existente.map(NotaFiscal::id).orElse(null);
@@ -94,7 +110,10 @@ public final class NotaFiscalService {
                     criadoEm
             );
             NotaFiscal saved = notaFiscalRepository.save(emitida);
-            impressaoPort.imprimir(saved, resultado.xmlPath());
+            // Emitir NÃO imprime. A impressão é um passo separado e explícito
+            // ({@link #imprimirNotaDaVenda}), disparado só quando o operador pede.
+            // Antes, imprimir aqui fazia o PDV abrir o diálogo de impressão
+            // sozinho assim que o pagamento era confirmado.
             String chave = resultado.chaveAcesso().orElse("");
             auditoriaService.registrarNotaFiscal(
                     session,
@@ -128,6 +147,37 @@ public final class NotaFiscalService {
         return Optional.empty();
     }
 
+    /**
+     * Imprime a nota fiscal já emitida de uma venda concluída.
+     *
+     * <p>Passo explícito, separado da emissão: só roda quando o operador escolhe
+     * imprimir. Não emite nada, não conclui venda nenhuma e não toca em estoque —
+     * apenas envia à impressora uma nota que já existe. Por isso pode ser chamado
+     * quantas vezes o operador quiser (inclusive para tentar de novo após falha da
+     * impressora) sem qualquer efeito colateral sobre a venda.
+     *
+     * @return {@code true} se havia nota emitida e ela foi enviada à impressora;
+     *         {@code false} se a venda não tem nota emitida (nada a imprimir).
+     */
+    public boolean imprimirNotaDaVenda(Long vendaId) {
+        authorizationService.require(Permissao.EMITIR_NOTA);
+        SessionContext session = sessionManager.requireCurrent();
+
+        Optional<NotaFiscal> encontrada = notaFiscalRepository.findByVendaId(vendaId);
+        if (encontrada.isEmpty() || encontrada.get().status() != StatusNotaFiscal.EMITIDA) {
+            return false;
+        }
+        NotaFiscal nota = encontrada.get();
+        impressaoPort.imprimir(nota, nota.xmlPath());
+        auditoriaService.registrarNotaFiscal(
+                session,
+                AuditoriaService.ACAO_NOTA_FISCAL_IMPRESSA,
+                nota.id(),
+                "numero=" + nota.numero() + "; vendaId=" + vendaId,
+                AuditoriaService.RESULTADO_SUCESSO);
+        return true;
+    }
+
     public void reimprimir(Long notaId) {
         authorizationService.require(Permissao.EMITIR_NOTA);
         SessionContext session = sessionManager.requireCurrent();
@@ -152,6 +202,22 @@ public final class NotaFiscalService {
     public Optional<NotaFiscal> obterPorVenda(Long vendaId) {
         authorizationService.require(Permissao.EMITIR_NOTA);
         return notaFiscalRepository.findByVendaId(vendaId);
+    }
+
+    /**
+     * Estado da integração fiscal, para a tela avisar quando a emissão ainda não
+     * está configurada em vez de exibir uma lista vazia sem explicação.
+     */
+    public FiscalEmissorPort.StatusIntegracaoFiscal statusIntegracao() {
+        return fiscalEmissorPort.status();
+    }
+
+    private static String mensagemLegivel(RuntimeException ex) {
+        String msg = ex.getMessage();
+        if (msg == null || msg.isBlank()) {
+            return "Falha inesperada na emissão fiscal (" + ex.getClass().getSimpleName() + ")";
+        }
+        return msg;
     }
 
     private DadosEmissaoFiscal montarDadosEmissao(Venda venda, String numeroNota, Instant dataEmissao) {

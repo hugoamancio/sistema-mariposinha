@@ -272,6 +272,191 @@
 /* Linha não vendável na busca de produtos */
 .pdv-busca-nao-vendavel { -fx-opacity: 0.5; }
 
+/* Sugestões inline do campo unificado do PDV (substituem o antigo diálogo). */
+.pdv-sugestoes {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -separator;
+    -fx-border-radius: 12;
+    -fx-padding: 4;
+}
+.pdv-sugestoes .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -text-primary;
+    -fx-padding: 8 12 8 12;
+    -fx-background-radius: 8;
+}
+.pdv-sugestoes .list-cell:filled:hover { -fx-background-color: -fill-hover; }
+.pdv-sugestoes .list-cell:filled:selected {
+    -fx-background-color: -accent;
+    -fx-text-fill: -text-on-accent;
+}
+
+/* ============================================================================
+ * PERGUNTA DE IMPRESSÃO (passo entre pagamento e conclusão)
+ * ========================================================================== */
+.venda-pergunta-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 20;
+    -fx-padding: 24 26 22 26;
+    -fx-max-width: 400;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 44, 0, 0, 16);
+}
+.venda-pergunta-titulo {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 19px;
+    -fx-text-fill: -text-primary;
+}
+.venda-pergunta-detalhe {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-secondary;
+}
+
+/* ============================================================================
+ * VENDA CONCLUÍDA (resumo final)
+ * Hierarquia: total domina · pago/troco em cards menores · resto é apoio.
+ * ========================================================================== */
+.vc-card {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 20;
+    -fx-padding: 26 28 22 28;
+    -fx-spacing: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 44, 0, 0, 16);
+}
+.vc-header { -fx-padding: 0 0 2 0; }
+.vc-success-badge {
+    -fx-background-color: -success-tint;
+    -fx-background-radius: 980;
+    -fx-min-width: 52px;  -fx-min-height: 52px;
+    -fx-max-width: 52px;  -fx-max-height: 52px;
+}
+.vc-success-icon { -fx-fill: -success; }
+.vc-title {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 21px;
+    -fx-text-fill: -text-primary;
+    -fx-padding: 6 0 0 0;
+}
+.vc-numero {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-secondary;
+}
+.vc-datahora {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-tertiary;
+}
+.vc-nota { -fx-padding: 4 12 4 12; }
+
+/* Régua fina entre blocos */
+.vc-divider {
+    -fx-background-color: -separator;
+    -fx-min-height: 1px;
+    -fx-pref-height: 1px;
+    -fx-max-height: 1px;
+}
+
+.vc-bloco { -fx-padding: 2 0 2 0; }
+
+/* Rótulo pequeno em caixa alta acima de um valor */
+.vc-eyebrow {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 11px;
+    -fx-text-fill: -text-tertiary;
+}
+/* O número mais importante da tela */
+.vc-total {
+    -fx-font-family: "Inter Bold";
+    -fx-font-size: 40px;
+    -fx-text-fill: -text-primary;
+}
+.vc-desconto {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-tertiary;
+}
+
+/* Cards discretos de valor pago / troco */
+.vc-minicard {
+    -fx-background-color: -bg-surface-2;
+    -fx-background-radius: 14;
+    -fx-border-color: -separator;
+    -fx-border-radius: 14;
+    -fx-padding: 10 14 12 14;
+    -fx-spacing: 2;
+}
+.vc-minicard-label {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 11px;
+    -fx-text-fill: -text-tertiary;
+}
+.vc-minicard-value {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 19px;
+    -fx-text-fill: -text-primary;
+}
+/* Troco em dinheiro: o operador precisa achar em um relance */
+.vc-minicard-troco {
+    -fx-background-color: -success-tint;
+    -fx-border-color: transparent;
+}
+.vc-troco-label { -fx-text-fill: -success; -fx-font-family: "Inter SemiBold"; }
+.vc-troco-value { -fx-text-fill: -success; -fx-font-size: 24px; }
+
+/* Formas de pagamento */
+.vc-forma-linha { -fx-padding: 4 0 4 0; }
+.vc-forma-icon-host {
+    -fx-background-color: -accent-tint;
+    -fx-background-radius: 10;
+    -fx-min-width: 32px; -fx-min-height: 32px;
+    -fx-max-width: 32px; -fx-max-height: 32px;
+}
+.vc-forma-icon { -fx-fill: -accent; }
+.vc-forma-nome {
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-primary;
+}
+.vc-forma-valor {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 15px;
+    -fx-text-fill: -text-primary;
+}
+
+/* Itens */
+.vc-itens {
+    -fx-font-size: 13px;
+    -fx-text-fill: -text-secondary;
+}
+.vc-link {
+    -fx-font-size: 13px;
+    -fx-min-height: 30px;
+    -fx-padding: 4 10 4 10;
+}
+.vc-detalhes-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+}
+.vc-detalhes-scroll > .viewport { -fx-background-color: transparent; }
+.vc-detalhes { -fx-padding: 4 2 4 2; }
+.vc-detalhe-linha { -fx-padding: 3 0 3 0; }
+.vc-detalhe-nome  { -fx-font-size: 13px; -fx-text-fill: -text-secondary; }
+.vc-detalhe-valor { -fx-font-size: 13px; -fx-text-fill: -text-primary; -fx-font-family: "Inter Medium"; }
+
+/* Feedback de impressão */
+.vc-impressao {
+    -fx-background-color: -bg-surface-2;
+    -fx-background-radius: 12;
+    -fx-padding: 10 12 10 12;
+}
+.vc-impressao-status { -fx-font-size: 12.5px; }
+.vc-impressao-andamento { -fx-text-fill: -accent; }
+.vc-impressao-ok        { -fx-text-fill: -success; -fx-font-family: "Inter Medium"; }
+.vc-impressao-erro      { -fx-text-fill: -warning; }
+.vc-retry { -fx-min-height: 32px; -fx-font-size: 12.5px; -fx-padding: 4 12 4 12; }
+
+.vc-acoes { -fx-padding: 4 0 0 0; }
+
 /* ============================================================================
  * ESTADOS DE ESTOQUE (texto semântico)
  * ========================================================================== */

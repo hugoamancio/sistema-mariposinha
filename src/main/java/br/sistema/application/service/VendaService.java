@@ -6,9 +6,12 @@ import br.sistema.application.auth.SessionContext;
 import br.sistema.application.auth.SessionManager;
 import br.sistema.application.dto.PagamentoLinha;
 import br.sistema.application.port.persistence.ConcluirVendaPort;
+import br.sistema.application.port.persistence.EtiquetaRepository;
 import br.sistema.application.port.persistence.ProdutoRepository;
 import br.sistema.application.port.persistence.VendaRepository;
+import br.sistema.domain.model.etiqueta.Etiqueta;
 import br.sistema.domain.model.produto.Produto;
+import br.sistema.domain.model.produto.ProdutoRegras;
 import br.sistema.domain.model.venda.FormaPagamento;
 import br.sistema.domain.model.venda.ItemVenda;
 import br.sistema.domain.model.venda.Pagamento;
@@ -34,6 +37,7 @@ public final class VendaService {
 
     private final VendaRepository vendaRepository;
     private final ProdutoRepository produtoRepository;
+    private final EtiquetaRepository etiquetaRepository;
     private final ConcluirVendaPort concluirVendaPort;
     private final AuthorizationService authorizationService;
     private final SessionManager sessionManager;
@@ -43,6 +47,7 @@ public final class VendaService {
     public VendaService(
             VendaRepository vendaRepository,
             ProdutoRepository produtoRepository,
+            EtiquetaRepository etiquetaRepository,
             ConcluirVendaPort concluirVendaPort,
             AuthorizationService authorizationService,
             SessionManager sessionManager,
@@ -51,6 +56,7 @@ public final class VendaService {
     ) {
         this.vendaRepository = vendaRepository;
         this.produtoRepository = produtoRepository;
+        this.etiquetaRepository = etiquetaRepository;
         this.concluirVendaPort = concluirVendaPort;
         this.authorizationService = authorizationService;
         this.sessionManager = sessionManager;
@@ -94,20 +100,54 @@ public final class VendaService {
     }
 
     /**
-     * Adiciona um item a partir de um código lido/digitado no PDV. Aceita tanto o
-     * código de barras quanto o código interno do produto — leitores de etiqueta
-     * costumam bipar um ou outro. Incrementa a quantidade se o produto já estiver
-     * no carrinho (regra em {@link #adicionarProduto}).
+     * Resolve um identificador digitado ou bipado no PDV em um produto.
+     *
+     * <p>A ordem de resolução é fixa e as consultas são preguiçosas ({@code or}),
+     * de modo que nenhuma consulta extra é feita depois que um identificador casa:
+     *
+     * <ol>
+     *   <li>código da etiqueta ({@code etiqueta.codigo} → produto associado);</li>
+     *   <li>código de barras do produto;</li>
+     *   <li>código interno / SKU (normalizado para maiúsculas).</li>
+     * </ol>
+     *
+     * <p>A ordem importa quando o mesmo texto existe em mais de um campo: a
+     * etiqueta é o identificador mais específico (é o que está fisicamente colado
+     * na peça), por isso vence. Busca por nome/descrição <em>não</em> entra aqui —
+     * é ambígua por natureza e fica a cargo de {@code ProdutoService.listar},
+     * que devolve sugestões para o operador escolher.
      */
-    public Venda adicionarPorCodigoEscaneado(String codigo) {
+    public Optional<Produto> localizarPorCodigo(String codigo) {
+        authorizationService.require(Permissao.CONSULTAR_PRODUTO);
+        if (codigo == null || codigo.isBlank()) {
+            return Optional.empty();
+        }
+        String limpo = codigo.trim();
+        return produtoPorEtiqueta(limpo)
+                .or(() -> produtoRepository.findByCodigoBarras(limpo))
+                .or(() -> produtoRepository.findByCodigo(ProdutoRegras.normalizeCodigo(limpo)));
+    }
+
+    /**
+     * Adiciona ao carrinho o produto identificado por {@code codigo}, resolvido
+     * conforme {@link #localizarPorCodigo}. Se o produto já estiver no carrinho a
+     * quantidade é incrementada em 1 em vez de criar uma segunda linha (regra em
+     * {@link #adicionarProduto}).
+     */
+    public Venda adicionarPorCodigo(String codigo) {
         if (codigo == null || codigo.isBlank()) {
             throw new IllegalArgumentException("Informe o código do produto");
         }
         String limpo = codigo.trim();
-        Produto produto = produtoRepository.findByCodigoBarras(limpo)
-                .or(() -> produtoRepository.findByCodigo(limpo))
+        Produto produto = localizarPorCodigo(limpo)
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado: " + limpo));
         return adicionarProduto(produto, 1);
+    }
+
+    private Optional<Produto> produtoPorEtiqueta(String codigoEtiqueta) {
+        return etiquetaRepository.findByCodigo(codigoEtiqueta)
+                .flatMap(Etiqueta::produtoId)
+                .flatMap(produtoRepository::findById);
     }
 
     public Venda adicionarPorProdutoId(long produtoId, int quantidade) {

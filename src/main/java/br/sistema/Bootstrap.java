@@ -6,7 +6,9 @@ import br.sistema.application.port.persistence.EstoqueResumo;
 import br.sistema.application.service.EstoqueService;
 import br.sistema.application.service.ProdutoService;
 import br.sistema.application.dto.PagamentoLinha;
-import br.sistema.application.dto.DashboardSnapshot;
+import br.sistema.application.dto.BlocoDashboard;
+import br.sistema.application.dto.PeriodoDashboard;
+import br.sistema.application.dto.VisaoDashboard;
 import br.sistema.application.service.DashboardService;
 import br.sistema.application.service.EtiquetaService;
 import br.sistema.application.service.NotaFiscalService;
@@ -516,9 +518,44 @@ public final class Bootstrap {
             System.out.println("Dashboard test: logged in as " + session.nome());
             context.authorizationService().require(Permissao.VER_RELATORIO_FINANCEIRO);
             DashboardService dashboardService = context.dashboardService();
-            DashboardSnapshot snapshot = dashboardService.carregarSnapshot();
-            System.out.println("Dashboard test: vendas hoje=" + snapshot.indicadores().vendasDia()
-                    + " faturamento=" + snapshot.indicadores().faturamentoDia());
+            java.time.LocalDate hoje = java.time.LocalDate.now();
+
+            // Um período de cada granularidade: exercita o agrupamento por hora,
+            // por dia e por mês contra o banco real.
+            for (PeriodoDashboard periodo : java.util.List.of(
+                    PeriodoDashboard.dia(hoje),
+                    PeriodoDashboard.de(hoje.minusDays(29), hoje),
+                    PeriodoDashboard.de(hoje.withDayOfYear(1), hoje))) {
+                VisaoDashboard visao = dashboardService.carregarVisao(periodo, java.util.Set.of());
+                if (visao.serie().isEmpty()) {
+                    throw new IllegalStateException(
+                            "Dashboard test: série vazia para " + periodo.inicio() + ".." + periodo.fim());
+                }
+                System.out.println("Dashboard test: " + periodo.inicio() + ".." + periodo.fim()
+                        + " vendas=" + visao.atual().vendas()
+                        + " faturamento=" + visao.atual().faturamento()
+                        + " unidades=" + visao.atual().unidades()
+                        + " ticket=" + visao.atual().ticketMedio()
+                        + " pontos=" + visao.serie().size()
+                        + " granularidade=" + visao.granularidade());
+            }
+
+            // Cada bloco complementar dispara a sua própria consulta; percorrer
+            // todos garante que nenhuma delas está com JPQL inválido.
+            PeriodoDashboard mes = PeriodoDashboard.de(hoje.minusDays(29), hoje);
+            for (BlocoDashboard bloco : BlocoDashboard.values()) {
+                VisaoDashboard visao = dashboardService.carregarVisao(mes, java.util.Set.of(bloco));
+                System.out.println("Dashboard test: bloco " + bloco + " OK ("
+                        + switch (bloco) {
+                            case TOP_PRODUTOS -> visao.topProdutosPorQuantidade().size() + " por qtd, "
+                                    + visao.topProdutosPorValor().size() + " por valor";
+                            case ULTIMAS_VENDAS -> visao.ultimasVendas().size() + " vendas";
+                            case FORMAS_PAGAMENTO -> visao.formasPagamento().size() + " formas";
+                            case CATEGORIAS -> visao.categorias().size() + " categorias";
+                            case HORARIOS_PICO -> visao.horarios().size() + " horários";
+                            case ESTOQUE_BAIXO -> visao.estoqueBaixo().size() + " alertas";
+                        } + ")");
+            }
             RelatorioService relatorioService = context.relatorioService();
             byte[] pdfEstoque = relatorioService.gerarRelatorioEstoque();
             if (pdfEstoque == null || pdfEstoque.length < 100) {
@@ -529,7 +566,7 @@ public final class Bootstrap {
                     context.getDataSourceProvider().getDataSource())
                     .compileReport(br.sistema.application.port.reports.TipoRelatorio.VENDAS_PERIODO);
             context.authenticationService().logout();
-            System.out.println("dashboard-test OK — snapshot + PDF estoque");
+            System.out.println("dashboard-test OK — visão do período + PDF estoque");
         } catch (RuntimeException e) {
             System.err.println("Dashboard test failed: " + e.getMessage());
             System.err.println("Ensure migrations were applied (java -jar ... --migrate)");

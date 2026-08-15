@@ -16,6 +16,7 @@ import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.Cursor;
 import javafx.scene.control.Label;
+import javafx.scene.control.SelectionMode;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.Tooltip;
@@ -27,6 +28,9 @@ import org.slf4j.LoggerFactory;
 
 import java.awt.Desktop;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +42,7 @@ public class EtiquetasController implements Refreshable {
     @FXML private AppTextField searchProdutoField;
     @FXML private AppButton btnGerar;
     @FXML private AppButton btnGerarPdf;
+    @FXML private AppButton btnImprimir;
     @FXML private AppButton btnAtualizar;
     @FXML private AppTableView<EtiquetaRow> tabela;
     @FXML private Label statusLabel;
@@ -45,23 +50,54 @@ public class EtiquetasController implements Refreshable {
     private final javafx.collections.ObservableList<EtiquetaRow> rows =
             javafx.collections.FXCollections.observableArrayList();
 
-    private EtiquetaRow selectedRow;
     private Long produtoSelecionadoId;
 
     @FXML
     void initialize() {
         configureTable();
         tabela.setItems(rows);
+        // Seleção múltipla: imprimir/gerar PDF valem para um lote de etiquetas.
+        tabela.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         boolean canManage = UiContext.get().authorizationService().has(Permissao.GERENCIAR_PRODUTOS);
         btnGerar.setDisable(!canManage);
         btnGerar.setManaged(canManage);
         btnGerar.setVisible(canManage);
-        tabela.getSelectionModel().selectedItemProperty().addListener((obs, old, row) -> selectedRow = row);
         searchProdutoField.textProperty().addListener((obs, o, n) -> buscarProduto(n));
         btnGerar.setOnAction(e -> gerar());
         btnGerarPdf.setOnAction(e -> gerarPdf());
+        btnImprimir.setOnAction(e -> imprimir());
         btnAtualizar.setOnAction(e -> refresh());
         refresh();
+    }
+
+    /**
+     * Etiquetas alvo de uma ação: as selecionadas ou, se nada estiver
+     * selecionado, todas as listadas.
+     */
+    private List<EtiquetaRow> etiquetasAlvo() {
+        List<EtiquetaRow> selecionadas = new ArrayList<>(tabela.getSelectionModel().getSelectedItems());
+        return selecionadas.isEmpty() ? new ArrayList<>(rows) : selecionadas;
+    }
+
+    /**
+     * Prepara os dados de impressão de um lote, ignorando etiquetas que não
+     * puderem ser montadas (produto removido, sem código de barras).
+     */
+    private static List<DadosEtiquetaImpressao> prepararLote(List<Long> ids) {
+        EtiquetaService service = UiContext.get().etiquetaService();
+        List<DadosEtiquetaImpressao> dados = new ArrayList<>();
+        for (Long id : ids) {
+            try {
+                dados.add(service.prepararDadosPdf(id));
+            } catch (RuntimeException ex) {
+                log.warn("Etiqueta {} ignorada no lote: {}", id, ex.getMessage());
+            }
+        }
+        if (dados.isEmpty()) {
+            throw new IllegalStateException(
+                    "Nenhuma etiqueta pôde ser preparada (produto ou código de barras ausente)");
+        }
+        return dados;
     }
 
     @Override
@@ -144,9 +180,9 @@ public class EtiquetasController implements Refreshable {
         Thread.startVirtualThread(task);
     }
 
-    /** Gera um PDF com a etiqueta selecionada (ou todas as listadas, se nenhuma selecionada). */
+    /** Gera um PDF com as etiquetas selecionadas (ou todas as listadas, se nenhuma selecionada). */
     private void gerarPdf() {
-        List<EtiquetaRow> alvo = selectedRow != null ? List.of(selectedRow) : new ArrayList<>(rows);
+        List<EtiquetaRow> alvo = etiquetasAlvo();
         if (alvo.isEmpty()) {
             statusLabel.setText("Nenhuma etiqueta para gerar o PDF");
             return;
@@ -164,18 +200,7 @@ public class EtiquetasController implements Refreshable {
         Task<Integer> task = new Task<>() {
             @Override
             protected Integer call() {
-                EtiquetaService service = UiContext.get().etiquetaService();
-                List<DadosEtiquetaImpressao> dados = new ArrayList<>();
-                for (Long id : ids) {
-                    try {
-                        dados.add(service.prepararDadosPdf(id));
-                    } catch (RuntimeException ex) {
-                        log.warn("Etiqueta {} ignorada no PDF: {}", id, ex.getMessage());
-                    }
-                }
-                if (dados.isEmpty()) {
-                    throw new IllegalStateException("Nenhuma etiqueta pôde ser preparada (produto/código de barras ausente)");
-                }
+                List<DadosEtiquetaImpressao> dados = prepararLote(ids);
                 EtiquetaPdfGenerator.gerar(dados, destino.toPath());
                 return dados.size();
             }
@@ -189,6 +214,93 @@ public class EtiquetasController implements Refreshable {
             statusLabel.setText(ex != null && ex.getMessage() != null ? ex.getMessage() : "Erro ao gerar PDF");
         }));
         Thread.startVirtualThread(task);
+    }
+
+    /**
+     * Envia as etiquetas selecionadas para impressão.
+     *
+     * <p>O layout impresso é <em>exatamente</em> o mesmo do PDF: geramos o
+     * documento com {@link EtiquetaPdfGenerator} em um arquivo temporário e o
+     * mandamos para a impressora. Assim não existem dois desenhos de etiqueta
+     * para manter em sincronia, e o dimensionamento de página fica a cargo do
+     * visualizador de PDF do sistema — nada é cortado ou desalinhado.
+     *
+     * <p>Depois de enviar, cada etiqueta é marcada como impressa via
+     * {@code EtiquetaService}, que aplica as regras de primeira impressão x
+     * reimpressão e registra a auditoria.
+     */
+    private void imprimir() {
+        List<EtiquetaRow> alvo = etiquetasAlvo();
+        if (alvo.isEmpty()) {
+            statusLabel.setText("Nenhuma etiqueta para imprimir");
+            return;
+        }
+        statusLabel.setText("Preparando impressão de " + alvo.size() + " etiqueta(s)…");
+        btnImprimir.setDisable(true);
+        List<Long> ids = alvo.stream().map(EtiquetaRow::id).toList();
+        List<Boolean> jaImpressas = alvo.stream()
+                .map(r -> r.etiqueta().impressaEm().isPresent())
+                .toList();
+
+        Task<Integer> task = new Task<>() {
+            @Override
+            protected Integer call() throws IOException {
+                List<DadosEtiquetaImpressao> dados = prepararLote(ids);
+                Path arquivo = Files.createTempFile("etiquetas-", ".pdf");
+                EtiquetaPdfGenerator.gerar(dados, arquivo);
+                enviarParaImpressora(arquivo);
+
+                EtiquetaService service = UiContext.get().etiquetaService();
+                for (int i = 0; i < ids.size(); i++) {
+                    try {
+                        service.registrarImpressaoConcluida(ids.get(i), jaImpressas.get(i));
+                    } catch (RuntimeException ex) {
+                        log.warn("Não foi possível registrar a impressão da etiqueta {}: {}",
+                                ids.get(i), ex.getMessage());
+                    }
+                }
+                return dados.size();
+            }
+        };
+        task.setOnSucceeded(ev -> Platform.runLater(() -> {
+            statusLabel.setText("✓ " + task.getValue() + " etiqueta(s) enviada(s) para impressão");
+            btnImprimir.setDisable(false);
+            refresh();
+        }));
+        task.setOnFailed(ev -> Platform.runLater(() -> {
+            Throwable ex = task.getException();
+            statusLabel.setText(ex != null && ex.getMessage() != null
+                    ? "Não foi possível imprimir: " + ex.getMessage()
+                    : "Não foi possível imprimir as etiquetas. Tente novamente.");
+            log.warn("Falha ao imprimir etiquetas", ex);
+            btnImprimir.setDisable(false);
+        }));
+        Thread.startVirtualThread(task);
+    }
+
+    /**
+     * Manda o PDF para a impressora padrão. Se a plataforma não expuser a ação de
+     * impressão, abre o arquivo para o operador imprimir manualmente — nunca
+     * falha em silêncio.
+     */
+    private static void enviarParaImpressora(Path arquivo) {
+        if (!Desktop.isDesktopSupported()) {
+            throw new IllegalStateException("impressão não disponível neste sistema");
+        }
+        Desktop desktop = Desktop.getDesktop();
+        try {
+            if (desktop.isSupported(Desktop.Action.PRINT)) {
+                desktop.print(arquivo.toFile());
+                return;
+            }
+            if (desktop.isSupported(Desktop.Action.OPEN)) {
+                desktop.open(arquivo.toFile());
+                return;
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("falha ao acionar a impressora: " + e.getMessage(), e);
+        }
+        throw new IllegalStateException("nenhuma impressora disponível no sistema");
     }
 
     private void copiarCodigo(String codigo) {

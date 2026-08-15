@@ -7,6 +7,7 @@ import br.sistema.application.auth.SessionManager;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -53,7 +54,10 @@ class BuildVerificationTest {
         assertNotNull(Class.forName("br.sistema.application.port.persistence.DashboardRepository"));
         assertNotNull(Class.forName("br.sistema.infrastructure.persistence.jpa.repository.JpaDashboardRepository"));
         assertNotNull(Class.forName("br.sistema.application.service.DashboardService"));
-        assertNotNull(Class.forName("br.sistema.application.dto.DashboardSnapshot"));
+        assertNotNull(Class.forName("br.sistema.application.dto.VisaoDashboard"));
+        assertNotNull(Class.forName("br.sistema.application.dto.PeriodoDashboard"));
+        assertNotNull(Class.forName("br.sistema.application.dto.MetricaDashboard"));
+        assertNotNull(Class.forName("br.sistema.domain.model.dashboard.Granularidade"));
         assertNotNull(Class.forName("br.sistema.application.port.reports.RelatorioExportPort"));
         assertNotNull(Class.forName("br.sistema.reports.JasperRelatorioExportAdapter"));
         assertNotNull(Class.forName("br.sistema.application.service.RelatorioService"));
@@ -111,7 +115,10 @@ class BuildVerificationTest {
         assertNotNull(Class.forName("br.sistema.application.service.VendaService"));
         assertNotNull(Class.forName("br.sistema.domain.model.venda.VendaRegras"));
         assertNotNull(getClass().getClassLoader().getResource("fxml/pdv.fxml"));
-        assertNotNull(getClass().getClassLoader().getResource("fxml/pdv-busca.fxml"));
+        // A busca de produto é feita pelo campo unificado dentro de pdv.fxml;
+        // o antigo pdv-busca.fxml (diálogo separado) foi removido.
+        assertNull(getClass().getClassLoader().getResource("fxml/pdv-busca.fxml"),
+                "pdv-busca.fxml deve permanecer removido — a busca é unificada no PDV");
         var okSound = getClass().getClassLoader().getResource("sounds/pdv-ok.wav");
         if (okSound == null) {
             System.out.println("WARN: sounds/pdv-ok.wav missing — PdvAudioFeedback degrades gracefully");

@@ -60,9 +60,6 @@ public class MainShellController {
     private Button btnConfiguracoes;
 
     @FXML
-    private Button btnUsuarios;
-
-    @FXML
     private Button btnAuditoria;
 
     @FXML
@@ -91,7 +88,6 @@ public class MainShellController {
         navButtons.put(NavRoute.NOTAS_FISCAIS, btnNotasFiscais);
         navButtons.put(NavRoute.ETIQUETAS, btnEtiquetas);
         navButtons.put(NavRoute.CONFIGURACOES, btnConfiguracoes);
-        navButtons.put(NavRoute.USUARIOS, btnUsuarios);
         navButtons.put(NavRoute.AUDITORIA, btnAuditoria);
 
         setupNavAppearance();
@@ -216,11 +212,6 @@ public class MainShellController {
     @FXML
     void onNavConfiguracoes() {
         selectRoute(NavRoute.CONFIGURACOES);
-    }
-
-    @FXML
-    void onNavUsuarios() {
-        selectRoute(NavRoute.USUARIOS);
     }
 
     @FXML

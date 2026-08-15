@@ -6,7 +6,9 @@ public enum NavRoute {
     DASHBOARD("Dashboard", "📊", 11),
     PRODUTOS("Produtos", "🏷", 5),
     CONFIGURACOES("Configurações", "⚙", 0),
-    USUARIOS("Usuários", "👤", 3),
+    // Não há rota de Usuários: a gestão de usuários não é exposta na interface.
+    // A infraestrutura de autenticação (UsuarioRepository, AuthenticationService,
+    // UsuarioService, permissões e auditoria) permanece intacta e em uso.
     NOTAS_FISCAIS("Notas fiscais", "🧾", 0),
     ETIQUETAS("Etiquetas", "🏷", 0),
     AUDITORIA("Auditoria", "🕓", 0);

@@ -6,9 +6,11 @@ import br.sistema.application.auth.SessionManager;
 import br.sistema.application.dto.PagamentoLinha;
 import br.sistema.application.port.fiscal.ResultadoEmissaoFiscal;
 import br.sistema.application.port.persistence.ConcluirVendaPort;
+import br.sistema.application.port.persistence.EtiquetaRepository;
 import br.sistema.application.port.persistence.NotaFiscalRepository;
 import br.sistema.application.port.persistence.ProdutoRepository;
 import br.sistema.application.port.persistence.VendaRepository;
+import br.sistema.domain.model.etiqueta.Etiqueta;
 import br.sistema.domain.model.fiscal.NotaFiscal;
 import br.sistema.domain.model.produto.Produto;
 import br.sistema.domain.model.produto.StatusProduto;
@@ -36,6 +38,7 @@ class VendaServiceTest {
 
     private FakeVendaRepository vendaRepository;
     private FakeProdutoRepository produtoRepository;
+    private FakeEtiquetaRepository etiquetaRepository;
     private FakeConcluirVendaPort concluirVendaPort;
     private SessionManager sessionManager;
     private VendaService vendaService;
@@ -44,6 +47,7 @@ class VendaServiceTest {
     void setUp() {
         vendaRepository = new FakeVendaRepository();
         produtoRepository = new FakeProdutoRepository();
+        etiquetaRepository = new FakeEtiquetaRepository();
         concluirVendaPort = new FakeConcluirVendaPort();
         sessionManager = new SessionManager();
         AuthorizationService authorizationService = new AuthorizationService(sessionManager);
@@ -65,6 +69,7 @@ class VendaServiceTest {
         vendaService = new VendaService(
                 vendaRepository,
                 produtoRepository,
+                etiquetaRepository,
                 concluirVendaPort,
                 authorizationService,
                 sessionManager,
@@ -189,6 +194,133 @@ class VendaServiceTest {
         produtoRepository.save(produtoAtivo("P4", "BC-P4", 10, new BigDecimal("10.00")));
         vendaService.adicionarPorCodigoBarras("BC-P4");
         assertThrows(IllegalArgumentException.class, () -> vendaService.concluirVenda(List.of()));
+    }
+
+    // ------------------------------------------------------------------
+    // Campo unificado do PDV: etiqueta, código de barras, SKU e scanner
+    // Cada teste confirma que o item REALMENTE entra no carrinho.
+    // ------------------------------------------------------------------
+
+    @Test
+    void codigoDeEtiquetaAdicionaAoCarrinho() {
+        Produto produto = produtoRepository.save(produtoAtivo("ETQP", "BC-ETQP", 10, new BigDecimal("30.00")));
+        etiquetaRepository.registrar("ETQ-7-991122", produto.id());
+
+        Venda venda = vendaService.adicionarPorCodigo("ETQ-7-991122");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(produto.id(), venda.itens().getFirst().produtoId());
+        assertEquals(1, venda.itens().getFirst().quantidade());
+    }
+
+    @Test
+    void codigoDeBarrasAdicionaAoCarrinho() {
+        Produto produto = produtoRepository.save(produtoAtivo("BARP", "789123456", 10, new BigDecimal("15.00")));
+
+        Venda venda = vendaService.adicionarPorCodigo("789123456");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(produto.id(), venda.itens().getFirst().produtoId());
+    }
+
+    @Test
+    void codigoInternoAdicionaAoCarrinho() {
+        Produto produto = produtoRepository.save(produtoAtivo("SKU-99", "BC-SKU99", 10, new BigDecimal("12.00")));
+
+        Venda venda = vendaService.adicionarPorCodigo("SKU-99");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(produto.id(), venda.itens().getFirst().produtoId());
+    }
+
+    @Test
+    void codigoInternoResolveIgnorandoCaixaEEspacos() {
+        Produto produto = produtoRepository.save(produtoAtivo("SKU-AB", "BC-SKUAB", 10, new BigDecimal("12.00")));
+
+        Venda venda = vendaService.adicionarPorCodigo("  sku-ab  ");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(produto.id(), venda.itens().getFirst().produtoId());
+    }
+
+    @Test
+    void scannerBipandoVariosProdutosAdicionaTodos() {
+        // O scanner envia "código + ENTER"; o PDV enfileira e processa em série,
+        // então aqui simulamos quatro leituras consecutivas.
+        Produto a = produtoRepository.save(produtoAtivo("SC-A", "BIP-A", 10, new BigDecimal("10.00")));
+        Produto b = produtoRepository.save(produtoAtivo("SC-B", "BIP-B", 10, new BigDecimal("20.00")));
+        Produto c = produtoRepository.save(produtoAtivo("SC-C", "BIP-C", 10, new BigDecimal("30.00")));
+        etiquetaRepository.registrar("ETQ-SC-D", c.id());
+
+        vendaService.adicionarPorCodigo("BIP-A");
+        vendaService.adicionarPorCodigo("BIP-B");
+        vendaService.adicionarPorCodigo("BIP-C");
+        Venda venda = vendaService.adicionarPorCodigo("ETQ-SC-D");
+
+        // 3 linhas: A, B e C — a quarta leitura (etiqueta) aponta para C e incrementa.
+        assertEquals(3, venda.itens().size());
+        assertEquals(4, venda.itens().stream().mapToInt(i -> i.quantidade()).sum());
+        assertEquals(2, venda.itens().stream()
+                .filter(i -> i.produtoId().equals(c.id()))
+                .findFirst().orElseThrow().quantidade());
+        assertTrue(venda.itens().stream().anyMatch(i -> i.produtoId().equals(a.id())));
+        assertTrue(venda.itens().stream().anyMatch(i -> i.produtoId().equals(b.id())));
+    }
+
+    @Test
+    void mesmaEtiquetaDuasVezesIncrementaQuantidadeSemDuplicarLinha() {
+        Produto produto = produtoRepository.save(produtoAtivo("DUP", "BC-DUP", 10, new BigDecimal("25.00")));
+        etiquetaRepository.registrar("ETQ-DUP", produto.id());
+
+        vendaService.adicionarPorCodigo("ETQ-DUP");
+        Venda venda = vendaService.adicionarPorCodigo("ETQ-DUP");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(2, venda.itens().getFirst().quantidade());
+    }
+
+    @Test
+    void etiquetaTemPrioridadeSobreCodigoInternoHomonimo() {
+        // Ambiguidade real: o mesmo texto é o SKU de um produto e o código da
+        // etiqueta de outro. A etiqueta vence — é o que está colado na peça.
+        Produto comSku = produtoRepository.save(produtoAtivo("CAMISETA", "BC-SKU", 10, new BigDecimal("40.00")));
+        Produto daEtiqueta = produtoRepository.save(produtoAtivo("OUTRO", "BC-OUTRO", 10, new BigDecimal("60.00")));
+        etiquetaRepository.registrar("CAMISETA", daEtiqueta.id());
+
+        Venda venda = vendaService.adicionarPorCodigo("CAMISETA");
+
+        assertEquals(1, venda.itens().size());
+        assertEquals(daEtiqueta.id(), venda.itens().getFirst().produtoId());
+        assertTrue(venda.itens().stream().noneMatch(i -> i.produtoId().equals(comSku.id())));
+    }
+
+    @Test
+    void etiquetaSemProdutoAssociadoNaoResolve() {
+        etiquetaRepository.registrar("ETQ-ORFA", null);
+        assertThrows(IllegalArgumentException.class, () -> vendaService.adicionarPorCodigo("ETQ-ORFA"));
+    }
+
+    @Test
+    void codigoInexistenteInformaProdutoNaoEncontrado() {
+        IllegalArgumentException erro = assertThrows(
+                IllegalArgumentException.class, () -> vendaService.adicionarPorCodigo("NAO-EXISTE-123"));
+        assertTrue(erro.getMessage().contains("Produto não encontrado"));
+    }
+
+    @Test
+    void codigoVazioOuNuloEhRejeitado() {
+        assertThrows(IllegalArgumentException.class, () -> vendaService.adicionarPorCodigo("   "));
+        assertThrows(IllegalArgumentException.class, () -> vendaService.adicionarPorCodigo(null));
+    }
+
+    @Test
+    void localizarPorCodigoNaoAdicionaNadaAoCarrinho() {
+        Produto produto = produtoRepository.save(produtoAtivo("LOOK", "BC-LOOK", 10, new BigDecimal("10.00")));
+        etiquetaRepository.registrar("ETQ-LOOK", produto.id());
+
+        assertTrue(vendaService.localizarPorCodigo("ETQ-LOOK").isPresent());
+        assertTrue(vendaService.localizarPorCodigo("  ").isEmpty());
+        assertTrue(vendaService.obterOuIniciarVendaAberta().itens().isEmpty());
     }
 
     private void openVendedor() {
@@ -341,7 +473,9 @@ class VendaServiceTest {
 
         @Override
         public Optional<Produto> findByCodigo(String codigo) {
-            return Optional.empty();
+            return products.stream()
+                    .filter(p -> p.codigo().equalsIgnoreCase(codigo))
+                    .findFirst();
         }
 
         @Override
@@ -405,6 +539,62 @@ class VendaServiceTest {
         @Override
         public boolean existsByCodigoBarras(String codigoBarras, Long excluirId) {
             return false;
+        }
+    }
+
+    static final class FakeEtiquetaRepository implements EtiquetaRepository {
+        private final List<Etiqueta> store = new ArrayList<>();
+        private final AtomicLong ids = new AtomicLong(1);
+
+        /** Registra uma etiqueta apontando para um produto — atalho para os testes. */
+        Etiqueta registrar(String codigo, Long produtoId) {
+            Etiqueta etiqueta = new Etiqueta(
+                    ids.getAndIncrement(), Optional.ofNullable(produtoId), codigo,
+                    Instant.now(), Optional.empty());
+            store.add(etiqueta);
+            return etiqueta;
+        }
+
+        @Override
+        public Optional<Etiqueta> findById(Long id) {
+            return store.stream().filter(e -> id.equals(e.id())).findFirst();
+        }
+
+        @Override
+        public Optional<Etiqueta> findByCodigo(String codigo) {
+            return store.stream().filter(e -> e.codigo().equals(codigo)).findFirst();
+        }
+
+        @Override
+        public boolean existsByCodigo(String codigo) {
+            return store.stream().anyMatch(e -> e.codigo().equals(codigo));
+        }
+
+        @Override
+        public Etiqueta save(Etiqueta etiqueta) {
+            if (etiqueta.id() == null) {
+                Etiqueta saved = new Etiqueta(
+                        ids.getAndIncrement(), etiqueta.produtoId(), etiqueta.codigo(),
+                        etiqueta.geradaEm(), etiqueta.impressaEm());
+                store.add(saved);
+                return saved;
+            }
+            store.removeIf(e -> e.id().equals(etiqueta.id()));
+            store.add(etiqueta);
+            return etiqueta;
+        }
+
+        @Override
+        public List<Etiqueta> listarPorProduto(Long produtoId, int limite) {
+            return store.stream()
+                    .filter(e -> e.produtoId().map(produtoId::equals).orElse(false))
+                    .limit(limite)
+                    .toList();
+        }
+
+        @Override
+        public List<Etiqueta> listarRecentes(int limite) {
+            return store.stream().limit(limite).toList();
         }
     }
 

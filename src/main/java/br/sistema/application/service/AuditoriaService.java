@@ -38,6 +38,7 @@ public final class AuditoriaService {
     public static final String ACAO_VENDA_CONCLUIDA = "VENDA_CONCLUIDA";
     public static final String ENTIDADE_VENDA = "VENDA";
     public static final String ACAO_NOTA_FISCAL_EMITIDA = "NOTA_FISCAL_EMITIDA";
+    public static final String ACAO_NOTA_FISCAL_IMPRESSA = "NOTA_FISCAL_IMPRESSA";
     public static final String ACAO_NOTA_FISCAL_REIMPRESSA = "NOTA_FISCAL_REIMPRESSA";
     public static final String ACAO_NOTA_FISCAL_ERRO = "NOTA_FISCAL_ERRO";
     public static final String ENTIDADE_NOTA_FISCAL = "NOTA_FISCAL";

@@ -1,73 +1,110 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
-<?import javafx.scene.chart.BarChart?>
-<?import javafx.scene.chart.CategoryAxis?>
+<?import javafx.scene.chart.AreaChart?>
 <?import javafx.scene.chart.NumberAxis?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.TableColumn?>
-<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.MenuButton?>
+<?import javafx.scene.control.MenuItem?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import br.sistema.presentation.component.AppButton?>
-<?import br.sistema.presentation.component.AppTableView?>
 
+<!--
+  Painel enxuto: 4 indicadores + 1 gráfico selecionável + até 2 blocos
+  complementares. Tudo que é opcional entra por "Personalizar", não por padrão.
+-->
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.sistema.presentation.dashboard.DashboardController"
-      styleClass="dashboard-root" spacing="20" stylesheets="@../css/dashboard.css">
+      styleClass="dashboard-root" spacing="16" stylesheets="@../css/dashboard.css">
     <padding>
         <Insets top="4" right="4" bottom="4" left="4"/>
     </padding>
-    <Label text="Dashboard" styleClass="text-title-1"/>
-    <HBox styleClass="dashboard-kpi-row" spacing="16">
-        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
-            <Label text="Faturamento hoje" styleClass="app-label-muted"/>
-            <Label fx:id="faturamentoDiaLabel" styleClass="dashboard-kpi-value"/>
+
+    <!-- Barra superior: título, período e personalização. Nada de filtros soltos pela tela. -->
+    <HBox styleClass="dash-topbar" alignment="CENTER_LEFT" spacing="10">
+        <Label text="Dashboard" styleClass="text-title-1"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <HBox fx:id="boxDatasPersonalizadas" spacing="8" alignment="CENTER_LEFT"
+              managed="false" visible="false">
+            <DatePicker fx:id="dataInicio" prefWidth="140" promptText="Data inicial"/>
+            <Label text="até" styleClass="app-label-muted"/>
+            <DatePicker fx:id="dataFim" prefWidth="140" promptText="Data final"/>
+        </HBox>
+        <ComboBox fx:id="cmbPeriodo" prefWidth="168"/>
+        <MenuButton fx:id="menuExportar" text="Exportar" styleClass="dash-menu">
+            <items>
+                <MenuItem fx:id="itemRelatorioVendas" text="Relatório de vendas (PDF)"/>
+                <MenuItem fx:id="itemRelatorioEstoque" text="Relatório de estoque (PDF)"/>
+            </items>
+        </MenuButton>
+        <AppButton fx:id="btnPersonalizar" text="Personalizar"
+                   styleClass="app-button app-button-secondary"/>
+    </HBox>
+
+    <!-- Os quatro números que respondem "como estamos indo?" -->
+    <HBox fx:id="kpiRow" styleClass="dashboard-kpi-row" spacing="14">
+        <VBox fx:id="cardFaturamento" styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Faturamento" styleClass="kpi-titulo"/>
+            <Label fx:id="lblFaturamento" styleClass="dashboard-kpi-value" text="—"/>
+            <Label fx:id="lblFaturamentoDelta" styleClass="kpi-delta"/>
         </VBox>
-        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
-            <Label text="Faturamento mês" styleClass="app-label-muted"/>
-            <Label fx:id="faturamentoMesLabel" styleClass="dashboard-kpi-value"/>
+        <VBox fx:id="cardVendas" styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Vendas" styleClass="kpi-titulo"/>
+            <Label fx:id="lblVendas" styleClass="dashboard-kpi-value" text="—"/>
+            <Label fx:id="lblVendasDelta" styleClass="kpi-delta"/>
         </VBox>
-        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
-            <Label text="Vendas hoje" styleClass="app-label-muted"/>
-            <Label fx:id="vendasDiaLabel" styleClass="dashboard-kpi-value"/>
+        <VBox fx:id="cardTicket" styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Ticket médio" styleClass="kpi-titulo"/>
+            <Label fx:id="lblTicket" styleClass="dashboard-kpi-value" text="—"/>
+            <Label fx:id="lblTicketDelta" styleClass="kpi-delta"/>
         </VBox>
-        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
-            <Label text="Ticket médio" styleClass="app-label-muted"/>
-            <Label fx:id="ticketMedioLabel" styleClass="dashboard-kpi-value"/>
-        </VBox>
-        <VBox styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
-            <Label text="Usuários ativos" styleClass="app-label-muted"/>
-            <Label fx:id="usuariosAtivosLabel" styleClass="dashboard-kpi-value"/>
+        <VBox fx:id="cardProdutos" styleClass="dashboard-kpi-card" HBox.hgrow="ALWAYS">
+            <Label text="Produtos vendidos" styleClass="kpi-titulo"/>
+            <Label fx:id="lblProdutos" styleClass="dashboard-kpi-value" text="—"/>
+            <Label fx:id="lblProdutosDelta" styleClass="kpi-delta"/>
         </VBox>
     </HBox>
-    <Label text="Relatórios rápidos" styleClass="dashboard-section-title"/>
-    <HBox styleClass="dashboard-reports-row" spacing="8">
-        <AppButton fx:id="btnRelatorioVendas" text="Relatório vendas (PDF)"/>
-        <AppButton fx:id="btnRelatorioEstoque" text="Relatório estoque (PDF)"/>
-    </HBox>
-    <HBox spacing="12" VBox.vgrow="ALWAYS">
-        <VBox spacing="8" HBox.hgrow="ALWAYS">
-            <Label text="Produtos mais vendidos (7 dias)" styleClass="dashboard-section-title"/>
-            <BarChart fx:id="topProdutosChart" VBox.vgrow="ALWAYS" legendVisible="false">
+
+    <!-- Um gráfico só. Os botões acima trocam a série, não recarregam a tela. -->
+    <VBox styleClass="dash-chart-card" spacing="10" VBox.vgrow="ALWAYS" minHeight="260">
+        <HBox alignment="CENTER_LEFT" spacing="12">
+            <VBox spacing="0">
+                <Label fx:id="lblMetricaTitulo" styleClass="dash-chart-titulo" text="Faturamento"/>
+                <Label fx:id="lblMetricaValor" styleClass="dash-chart-valor" text="—"/>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS"/>
+            <HBox fx:id="segMetricas" styleClass="segmented" spacing="0"/>
+        </HBox>
+        <StackPane VBox.vgrow="ALWAYS">
+            <!-- createSymbols=true: os pontos são invisíveis por CSS, mas precisam
+                 existir para carregar o tooltip no hover. -->
+            <AreaChart fx:id="grafico" legendVisible="false" animated="false"
+                       createSymbols="true" styleClass="dash-chart" horizontalZeroLineVisible="false">
                 <xAxis>
-                    <CategoryAxis fx:id="produtoAxis" label="Produto"/>
+                    <NumberAxis fx:id="eixoX" minorTickVisible="false" autoRanging="false"
+                                tickMarkVisible="false"/>
                 </xAxis>
                 <yAxis>
-                    <NumberAxis fx:id="quantidadeAxis" label="Qtd"/>
+                    <NumberAxis fx:id="eixoY" minorTickVisible="false" tickMarkVisible="false"
+                                forceZeroInRange="true"/>
                 </yAxis>
-            </BarChart>
-            <Label text="Últimas vendas" styleClass="dashboard-section-title"/>
-            <AppTableView fx:id="ultimasVendasTable" prefHeight="160"/>
-        </VBox>
-        <VBox spacing="8" prefWidth="280">
-            <Label text="Estoque baixo" styleClass="dashboard-section-title"/>
-            <AppTableView fx:id="estoqueBaixoTable" prefHeight="140"/>
-            <Label text="Sem estoque" styleClass="dashboard-section-title"/>
-            <AppTableView fx:id="semEstoqueTable" prefHeight="140"/>
-            <Label text="Pagamentos hoje" styleClass="dashboard-section-title"/>
-            <AppTableView fx:id="pagamentosTable" prefHeight="120"/>
-        </VBox>
-    </HBox>
+            </AreaChart>
+            <VBox fx:id="graficoVazio" styleClass="dash-vazio" alignment="CENTER" spacing="6"
+                  managed="false" visible="false">
+                <Label text="Nenhuma venda neste período" styleClass="dash-vazio-titulo"/>
+                <Label text="Os dados aparecerão aqui assim que houver movimentações."
+                       styleClass="dash-vazio-texto"/>
+            </VBox>
+        </StackPane>
+    </VBox>
+
+    <!-- Até dois blocos complementares, montados conforme a personalização. -->
+    <HBox fx:id="blocosRow" spacing="14" minHeight="180"/>
+
     <Label fx:id="ultimaAtualizacaoLabel" styleClass="app-label-muted"/>
 </VBox>

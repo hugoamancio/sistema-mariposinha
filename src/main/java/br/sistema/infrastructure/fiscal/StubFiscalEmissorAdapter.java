@@ -24,6 +24,14 @@ public final class StubFiscalEmissorAdapter implements FiscalEmissorPort {
     }
 
     @Override
+    public StatusIntegracaoFiscal status() {
+        return new StatusIntegracaoFiscal(
+                false,
+                "Emissão fiscal em modo simulado: nenhuma integração com a SEFAZ foi configurada. "
+                        + "As notas listadas servem para conferência interna e não têm valor fiscal.");
+    }
+
+    @Override
     public ResultadoEmissaoFiscal emit(DadosEmissaoFiscal dados) {
         if (forcingFailure) {
             return new ResultadoEmissaoFiscal(
