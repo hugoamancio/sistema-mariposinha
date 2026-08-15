@@ -25,8 +25,10 @@
     <HBox styleClass="notas-fiscais-toolbar" spacing="10" alignment="CENTER_LEFT">
         <Label fx:id="resumoLabel" styleClass="app-label-muted"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <AppButton fx:id="btnTentarEmitir" text="Tentar emitir"
+        <AppButton fx:id="btnGerarPdf" text="Gerar PDF"
                    styleClass="app-button app-button-primary"/>
+        <AppButton fx:id="btnTentarEmitir" text="Tentar emitir"
+                   styleClass="app-button app-button-secondary"/>
         <AppButton fx:id="btnReimprimir" text="Reimprimir"
                    styleClass="app-button app-button-secondary"/>
         <AppButton fx:id="btnAtualizar" text="Atualizar"

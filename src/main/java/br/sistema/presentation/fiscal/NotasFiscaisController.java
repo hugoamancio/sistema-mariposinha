@@ -4,19 +4,24 @@ import br.sistema.application.auth.Permissao;
 import br.sistema.application.port.fiscal.FiscalEmissorPort;
 import br.sistema.domain.model.fiscal.NotaFiscal;
 import br.sistema.domain.model.fiscal.StatusNotaFiscal;
+import br.sistema.domain.model.venda.Venda;
 import br.sistema.presentation.app.UiContext;
 import br.sistema.presentation.component.AppButton;
 import br.sistema.presentation.component.AppTableView;
 import br.sistema.presentation.shell.Refreshable;
+import br.sistema.reports.NotaFiscalPdfGenerator;
 import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableCell;
 import javafx.scene.control.TableColumn;
+import javafx.stage.FileChooser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.awt.Desktop;
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +39,7 @@ public class NotasFiscaisController implements Refreshable {
     private static final Logger log = LoggerFactory.getLogger(NotasFiscaisController.class);
 
     @FXML private AppTableView<NotaFiscalRow> tabela;
+    @FXML private AppButton btnGerarPdf;
     @FXML private AppButton btnReimprimir;
     @FXML private AppButton btnTentarEmitir;
     @FXML private AppButton btnAtualizar;
@@ -61,6 +67,7 @@ public class NotasFiscaisController implements Refreshable {
                     selectedRow = row;
                     atualizarBotoes();
                 });
+        btnGerarPdf.setOnAction(e -> gerarPdf());
         btnReimprimir.setOnAction(e -> reimprimir());
         btnTentarEmitir.setOnAction(e -> tentarEmitir());
         btnAtualizar.setOnAction(e -> refresh());
@@ -197,6 +204,65 @@ public class NotasFiscaisController implements Refreshable {
                 "Não foi possível emitir a nota fiscal. Tente novamente.");
     }
 
+    /** Gera o PDF da nota selecionada e o abre. Não altera nada no banco. */
+    private void gerarPdf() {
+        if (selectedRow == null) {
+            statusLabel.setText("Selecione uma nota para gerar o PDF.");
+            return;
+        }
+        long vendaId = selectedRow.vendaId();
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Salvar nota fiscal em PDF");
+        chooser.setInitialFileName("nota-" + selectedRow.numeroProperty().get() + ".pdf");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("PDF", "*.pdf"));
+        File destino = chooser.showSaveDialog(tabela.getScene() != null ? tabela.getScene().getWindow() : null);
+        if (destino == null) {
+            return;
+        }
+        statusLabel.setText("Gerando PDF da nota…");
+        Task<Void> task = new Task<>() {
+            @Override
+            protected Void call() {
+                NotaFiscal nota = UiContext.get().notaFiscalService().obterPorVenda(vendaId)
+                        .orElseThrow(() -> new IllegalStateException("Nota não encontrada para a venda."));
+                Venda venda = UiContext.get().buscarVenda(vendaId).orElse(null);
+                long numero = venda != null ? venda.numero() : UiContext.get().vendaNumero(vendaId);
+                NotaFiscalPdfGenerator.gerar(nota, venda, numero,
+                        NotasFiscaisController::nomeProduto, destino.toPath());
+                return null;
+            }
+        };
+        task.setOnSucceeded(e -> Platform.runLater(() -> {
+            statusLabel.setText("✓ PDF da nota gerado: " + destino.getName());
+            abrirArquivo(destino);
+        }));
+        task.setOnFailed(e -> Platform.runLater(() -> {
+            Throwable cause = task.getException();
+            log.warn("Falha ao gerar PDF da nota", cause);
+            statusLabel.setText(cause != null && cause.getMessage() != null
+                    ? cause.getMessage() : "Não foi possível gerar o PDF da nota.");
+        }));
+        Thread.startVirtualThread(task);
+    }
+
+    private static String nomeProduto(long produtoId) {
+        try {
+            return UiContext.get().produtoService().buscarPorId(produtoId).nome();
+        } catch (RuntimeException e) {
+            return "Produto " + produtoId;
+        }
+    }
+
+    private void abrirArquivo(File arquivo) {
+        try {
+            if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.OPEN)) {
+                Desktop.getDesktop().open(arquivo);
+            }
+        } catch (Exception e) {
+            log.warn("Não foi possível abrir o PDF automaticamente: {}", e.getMessage());
+        }
+    }
+
     /**
      * Executa uma ação em segundo plano. Falhas viram mensagem compreensível:
      * a mensagem de negócio quando existir, caso contrário o texto de fallback.
@@ -247,6 +313,7 @@ public class NotasFiscaisController implements Refreshable {
 
         boolean hasRow = selectedRow != null;
         StatusNotaFiscal status = hasRow ? selectedRow.statusEnum() : null;
+        btnGerarPdf.setDisable(!hasRow);
         btnReimprimir.setDisable(!canEmit || status != StatusNotaFiscal.EMITIDA);
         btnTentarEmitir.setDisable(!canEmit || !hasRow || status == StatusNotaFiscal.EMITIDA);
     }

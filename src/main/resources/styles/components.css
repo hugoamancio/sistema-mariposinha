@@ -503,3 +503,43 @@
 .badge-warning { -fx-background-color: -warning-tint; -fx-text-fill: -warning; }
 .badge-danger  { -fx-background-color: -danger-tint;  -fx-text-fill: -danger; }
 .badge-neutral { -fx-background-color: -fill-secondary; -fx-text-fill: -text-secondary; }
+
+/* Produto destacado no diálogo de movimentação de estoque */
+.estoque-mov-produto {
+    -fx-background-color: -fill-secondary;
+    -fx-background-radius: 12;
+    -fx-padding: 12 14 12 14;
+}
+
+/* ============================================================================
+ * DIÁLOGOS (Alert estilizado — ver AppDialogs / Theme.applyToDialog)
+ * ========================================================================== */
+.app-dialog {
+    -fx-background-color: -bg-surface;
+    -fx-padding: 6;
+}
+.app-dialog > .header-panel {
+    -fx-background-color: -bg-surface;
+    -fx-padding: 14 16 8 16;
+}
+.app-dialog > .header-panel > .label {
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 16px;
+    -fx-text-fill: -text-primary;
+    -fx-wrap-text: true;
+}
+.app-dialog > .content {
+    -fx-padding: 4 16 12 16;
+}
+.app-dialog > .content.label,
+.app-dialog .content .label {
+    -fx-text-fill: -text-secondary;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+.app-dialog .button-bar .button {
+    -fx-min-width: 120;
+    -fx-min-height: 38;
+    -fx-background-radius: 12;
+    -fx-cursor: hand;
+}

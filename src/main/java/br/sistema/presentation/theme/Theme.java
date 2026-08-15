@@ -56,6 +56,23 @@ public final class Theme {
         fontsLoaded = true;
     }
 
+    /** Aplica o design system a um DialogPane (Alert/confirmação) para manter a
+     *  aparência consistente com o resto do app. */
+    public static void applyToDialog(javafx.scene.control.DialogPane pane) {
+        if (pane == null) {
+            return;
+        }
+        loadFonts();
+        pane.getStylesheets().addAll(
+                resource("/styles/theme.css"),
+                resource("/styles/base.css"),
+                resource("/styles/components.css")
+        );
+        if (!pane.getStyleClass().contains("app-dialog")) {
+            pane.getStyleClass().add("app-dialog");
+        }
+    }
+
     private static String resource(String path) {
         var url = Theme.class.getResource(path);
         if (url == null) {

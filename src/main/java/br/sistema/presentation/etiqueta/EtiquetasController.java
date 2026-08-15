@@ -112,7 +112,7 @@ public class EtiquetasController implements Refreshable {
                         : service.listarRecentes(50);
                 List<EtiquetaRow> result = new ArrayList<>();
                 for (Etiqueta e : etiquetas) {
-                    result.add(EtiquetaRow.from(e));
+                    result.add(EtiquetaRow.from(e, codigoProdutoDe(e)));
                 }
                 return result;
             }
@@ -127,6 +127,19 @@ public class EtiquetasController implements Refreshable {
             log.warn("Falha ao listar etiquetas", ex);
         }));
         Thread.startVirtualThread(task);
+    }
+
+    /** Resolve o código do produto de uma etiqueta (para exibição), tolerando ausências. */
+    private static String codigoProdutoDe(Etiqueta etiqueta) {
+        return etiqueta.produtoId()
+                .map(pid -> {
+                    try {
+                        return UiContext.get().produtoService().buscarPorId(pid).codigo();
+                    } catch (RuntimeException ex) {
+                        return null;
+                    }
+                })
+                .orElse(null);
     }
 
     private void buscarProduto(String termo) {
@@ -324,9 +337,9 @@ public class EtiquetasController implements Refreshable {
     }
 
     private void configureTable() {
-        TableColumn<EtiquetaRow, String> colCodigo = new TableColumn<>("Código");
-        colCodigo.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().codigo()));
-        colCodigo.setPrefWidth(200);
+        TableColumn<EtiquetaRow, String> colCodigo = new TableColumn<>("Código do produto");
+        colCodigo.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().produtoCodigo()));
+        colCodigo.setPrefWidth(220);
         // Célula clicável que copia o código para a área de transferência (P7).
         colCodigo.setCellFactory(col -> new TableCell<>() {
             {
@@ -355,16 +368,12 @@ public class EtiquetasController implements Refreshable {
             }
         });
 
-        TableColumn<EtiquetaRow, String> colProduto = new TableColumn<>("Produto ID");
-        colProduto.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
-                c.getValue().produtoId() != null ? String.valueOf(c.getValue().produtoId()) : "-"));
-        colProduto.setPrefWidth(90);
         TableColumn<EtiquetaRow, String> colGerada = new TableColumn<>("Gerada em");
         colGerada.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().geradaEmTexto()));
-        colGerada.setPrefWidth(150);
+        colGerada.setPrefWidth(160);
         TableColumn<EtiquetaRow, String> colImpressa = new TableColumn<>("Impressa em");
         colImpressa.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().impressaEmTexto()));
-        colImpressa.setPrefWidth(150);
-        tabela.getColumns().setAll(colCodigo, colProduto, colGerada, colImpressa);
+        colImpressa.setPrefWidth(160);
+        tabela.getColumns().setAll(colCodigo, colGerada, colImpressa);
     }
 }

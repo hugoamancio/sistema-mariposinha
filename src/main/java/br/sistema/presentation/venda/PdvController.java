@@ -15,8 +15,6 @@ import javafx.application.Platform;
 import javafx.concurrent.Task;
 import javafx.event.EventHandler;
 import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -840,11 +838,17 @@ public class PdvController implements Refreshable {
             mostrarErro("Não há venda para cancelar");
             return;
         }
-        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-        alert.setTitle("Cancelar venda");
-        alert.setHeaderText(null);
-        alert.setContentText("Cancelar venda atual?");
-        alert.showAndWait().filter(r -> r == ButtonType.OK).ifPresent(r -> runServiceTask(
+        boolean confirmado = br.sistema.presentation.component.AppDialogs.confirmar(
+                "Cancelar venda",
+                "Cancelar a venda atual?",
+                "Todos os itens do carrinho serão removidos. Esta ação não pode ser desfeita.",
+                "Sim, cancelar",
+                "Não, voltar");
+        if (!confirmado) {
+            focarScan();
+            return;
+        }
+        runServiceTask(
                 () -> {
                     UiContext.get().vendaService().cancelarVendaAtual();
                     return UiContext.get().vendaService().obterOuIniciarVendaAberta();
@@ -856,7 +860,7 @@ public class PdvController implements Refreshable {
                     focarScan();
                 },
                 msg -> { PdvAudioFeedback.playError(); mostrarErro(msg); }
-        ));
+        );
     }
 
     // ----------------------------------------------------------------------

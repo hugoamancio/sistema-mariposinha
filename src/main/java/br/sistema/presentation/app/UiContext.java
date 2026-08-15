@@ -89,6 +89,11 @@ public final class UiContext {
                 .orElse(0L);
     }
 
+    /** Busca a venda (com itens) por id — usado para gerar documentos (ex.: PDF da nota). */
+    public java.util.Optional<br.sistema.domain.model.venda.Venda> buscarVenda(long vendaId) {
+        return appContext.vendaRepository().findById(vendaId);
+    }
+
     public AppContext appContext() {
         return appContext;
     }

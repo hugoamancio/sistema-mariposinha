@@ -109,10 +109,6 @@ public final class EtiquetaPdfGenerator {
             cell.addElement(barcode);
         }
 
-        Paragraph codEtiqueta = new Paragraph(safe(dados.codigoEtiqueta()), codigo);
-        codEtiqueta.setAlignment(Element.ALIGN_CENTER);
-        cell.addElement(codEtiqueta);
-
         BigDecimal valor = dados.precoVenda() != null ? dados.precoVenda() : BigDecimal.ZERO;
         Paragraph precoP = new Paragraph(BRL.format(valor), preco);
         precoP.setAlignment(Element.ALIGN_CENTER);
