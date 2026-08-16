@@ -109,6 +109,10 @@
     -fx-max-width: 480;
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.22), 44, 0, 0, 16);
 }
+/* Modal largo (conteúdo horizontal, ex.: movimentação de estoque) */
+.app-modal-wide {
+    -fx-max-width: 860;
+}
 
 /* ============================================================================
  * LOGIN
@@ -217,6 +221,29 @@
 
 /* Card de leitura (scan) no topo do PDV */
 .pdv-root { -fx-background-color: -bg-canvas; }
+
+/* Alternador Leitor / Digitar (controle segmentado) */
+.pdv-modo-toggle {
+    -fx-background-color: -fill-secondary;
+    -fx-background-radius: 10;
+    -fx-padding: 3;
+}
+.pdv-modo-btn {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-text-fill: -text-secondary;
+    -fx-font-family: "Inter Medium";
+    -fx-font-size: 13px;
+    -fx-padding: 6 18 6 18;
+    -fx-cursor: hand;
+}
+.pdv-modo-btn:hover { -fx-text-fill: -text-primary; }
+.pdv-modo-btn:selected {
+    -fx-background-color: -bg-surface;
+    -fx-text-fill: -accent;
+    -fx-font-family: "Inter SemiBold";
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.08), 6, 0, 0, 1);
+}
 .pdv-scan-bar {
     -fx-background-color: -bg-surface;
     -fx-background-radius: 16;

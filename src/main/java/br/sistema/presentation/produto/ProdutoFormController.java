@@ -3,7 +3,6 @@ package br.sistema.presentation.produto;
 import br.sistema.application.auth.AccessDeniedException;
 import br.sistema.application.service.ProdutoService;
 import br.sistema.domain.model.produto.Produto;
-import br.sistema.domain.model.produto.ProdutoRegras;
 import br.sistema.domain.model.produto.StatusProduto;
 import br.sistema.presentation.app.UiContext;
 import br.sistema.presentation.component.AppButton;
@@ -30,8 +29,6 @@ public class ProdutoFormController {
     @FXML
     private AppTextField nomeField;
     @FXML
-    private AppTextField codigoField;
-    @FXML
     private AppTextField codigoBarrasField;
     @FXML
     private AppTextField categoriaField;
@@ -44,11 +41,7 @@ public class ProdutoFormController {
     @FXML
     private AppTextField quantidadeField;
     @FXML
-    private AppTextField precoCustoField;
-    @FXML
     private AppTextField precoVendaField;
-    @FXML
-    private Label margemLabel;
     @FXML
     private ComboBox<StatusProduto> statusCombo;
     @FXML
@@ -67,6 +60,8 @@ public class ProdutoFormController {
     private AppButton btnCancelar;
 
     private Long editId;
+    /** Código do produto em edição (preservado); em produtos novos é gerado no serviço. */
+    private String codigoExistente = "";
     private Optional<String> imagemPath = Optional.empty();
     private Runnable onSaved = () -> {};
     private BooleanSupplier onCancel = () -> false;
@@ -74,17 +69,6 @@ public class ProdutoFormController {
     @FXML
     void initialize() {
         statusCombo.getItems().addAll(StatusProduto.values());
-        Runnable updateMargem = this::updateMargemPreview;
-        precoCustoField.focusedProperty().addListener((o, old, focused) -> {
-            if (!focused) {
-                updateMargem.run();
-            }
-        });
-        precoVendaField.focusedProperty().addListener((o, old, focused) -> {
-            if (!focused) {
-                updateMargem.run();
-            }
-        });
         btnEscolherImagem.setOnAction(e -> escolherImagem());
         btnSalvar.setOnAction(e -> salvar());
         btnCancelar.setOnAction(e -> onCancel.getAsBoolean());
@@ -95,14 +79,13 @@ public class ProdutoFormController {
 
     public void prepararNovo(Runnable onSaved, BooleanSupplier onCancel) {
         this.editId = null;
+        this.codigoExistente = "";
         this.onSaved = onSaved;
         this.onCancel = onCancel;
         statusCombo.setVisible(false);
         statusCombo.setManaged(false);
         quantidadeField.setText("0");
-        precoCustoField.setText("0");
         precoVendaField.setText("0");
-        updateMargemPreview();
     }
 
     public void prepararEdicao(Produto produto, Runnable onSaved, BooleanSupplier onCancel) {
@@ -115,32 +98,20 @@ public class ProdutoFormController {
     }
 
     private void loadFromDomain(Produto produto) {
+        codigoExistente = produto.codigo();
         nomeField.setText(produto.nome());
-        codigoField.setText(produto.codigo());
         codigoBarrasField.setText(produto.codigoBarras().orElse(""));
         categoriaField.setText(produto.categoria().orElse(""));
         marcaField.setText(produto.marca().orElse(""));
         corField.setText(produto.cor().orElse(""));
         tamanhoField.setText(produto.tamanho().orElse(""));
         quantidadeField.setText(String.valueOf(produto.quantidade()));
-        precoCustoField.setText(produto.precoCusto().toPlainString());
         precoVendaField.setText(produto.precoVenda().toPlainString());
         statusCombo.setValue(produto.status());
         identificadorEtiquetaField.setText(produto.identificadorEtiqueta().orElse(""));
         descricaoArea.setText(produto.descricao().orElse(""));
         imagemPath = produto.imagemPath();
         imagemPathLabel.setText(imagemPath.orElse("Nenhuma"));
-        updateMargemPreview();
-    }
-
-    private void updateMargemPreview() {
-        try {
-            BigDecimal custo = parseDecimal(precoCustoField.getText(), "Preço de custo inválido");
-            BigDecimal venda = parseDecimal(precoVendaField.getText(), "Preço de venda inválido");
-            margemLabel.setText(ProdutoRegras.calcularMargemLucro(custo, venda).toPlainString() + "%");
-        } catch (IllegalArgumentException e) {
-            margemLabel.setText("-");
-        }
     }
 
     private void salvar() {
@@ -182,19 +153,21 @@ public class ProdutoFormController {
         if (quantidade < 0) {
             throw new IllegalArgumentException("Quantidade deve ser maior ou igual a zero");
         }
-        BigDecimal custo = parseDecimal(precoCustoField.getText(), "Preço de custo inválido");
         BigDecimal venda = parseDecimal(precoVendaField.getText(), "Preço de venda inválido");
+        // Código do produto: gerado automaticamente no serviço para produtos novos
+        // (campo vazio); em edição, preserva o código existente.
+        String codigo = editId == null ? "" : codigoExistente;
         StatusProduto status = editId == null ? StatusProduto.ATIVO : statusCombo.getValue();
         return new ProdutoService.ProdutoCadastro(
                 nomeField.getText(),
-                codigoField.getText(),
+                codigo,
                 optionalText(codigoBarrasField.getText()),
                 optionalText(categoriaField.getText()),
                 optionalText(marcaField.getText()),
                 optionalText(corField.getText()),
                 optionalText(tamanhoField.getText()),
                 quantidade,
-                custo,
+                BigDecimal.ZERO,
                 venda,
                 Optional.empty(),
                 optionalText(descricaoArea.getText()),

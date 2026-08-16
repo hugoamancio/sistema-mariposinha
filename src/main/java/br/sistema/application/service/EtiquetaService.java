@@ -79,7 +79,7 @@ public final class EtiquetaService {
 
         String conteudo = EtiquetaRegras.resolverConteudoCodigoBarras(produto.codigoBarras(), produto.codigo());
         EtiquetaRegras.validarConteudoCodigoBarras(conteudo);
-        byte[] png = codigoBarrasPort.gerarCode128Png(conteudo, 240, 80);
+        byte[] png = codigoBarrasPort.gerarCode128Png(conteudo, 600, 160);
 
         return new DadosEtiquetaImpressao(
                 etiqueta.id(),
@@ -108,7 +108,7 @@ public final class EtiquetaService {
 
         String conteudo = EtiquetaRegras.resolverConteudoCodigoBarras(produto.codigoBarras(), produto.codigo());
         EtiquetaRegras.validarConteudoCodigoBarras(conteudo);
-        byte[] png = codigoBarrasPort.gerarCode128Png(conteudo, 240, 80);
+        byte[] png = codigoBarrasPort.gerarCode128Png(conteudo, 600, 160);
 
         return new DadosEtiquetaImpressao(
                 etiqueta.id(),

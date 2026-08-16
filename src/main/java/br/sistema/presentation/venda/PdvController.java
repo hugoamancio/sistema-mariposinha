@@ -19,6 +19,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TableColumn;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.BorderPane;
@@ -71,7 +73,6 @@ public class PdvController implements Refreshable {
 
     private static final Logger log = LoggerFactory.getLogger(PdvController.class);
     private static final NumberFormat BRL = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
-    private static final String STATUS_READY = "● Leitor pronto — digite, busque ou escaneie";
     /** Espera antes de disparar a busca textual, para não consultar a cada tecla. */
     private static final Duration DEBOUNCE_BUSCA = Duration.millis(260);
     private static final int MAX_SUGESTOES = 8;
@@ -79,6 +80,8 @@ public class PdvController implements Refreshable {
     private static final long JANELA_SUFIXO_MS = 500;
 
     @FXML private BorderPane pdvRoot;
+    @FXML private ToggleButton btnModoLeitor;
+    @FXML private ToggleButton btnModoDigitar;
     @FXML private AppTextField scanField;
     @FXML private AppButton btnAdicionar;
     @FXML private ListView<PdvBuscaRow> sugestoesList;
@@ -106,6 +109,8 @@ public class PdvController implements Refreshable {
     private final Deque<PedidoAdicao> scanQueue = new ArrayDeque<>();
     private boolean scanRunning;
     private boolean busy;
+    /** true = modo LEITOR (captura global + adiciona automático); false = DIGITAR (só no ENTER/Adicionar). */
+    private boolean modoLeitor = true;
     private BigDecimal ultimoTotal = BigDecimal.ZERO;
     private Map<Long, Integer> qtyByProduto = new HashMap<>();
     private PauseTransition statusReset;
@@ -148,10 +153,56 @@ public class PdvController implements Refreshable {
         statusReset = new PauseTransition(Duration.seconds(2.6));
         statusReset.setOnFinished(e -> mostrarPronto());
 
+        configurarModos();
         installShortcuts();
         instalarCapturaDoLeitor();
         refresh();
         Platform.runLater(scanField::requestFocus);
+    }
+
+    /**
+     * Configura o alternador Leitor/Digitar.
+     *
+     * <ul>
+     *   <li><b>Leitor</b>: captura o teclado do scanner em toda a tela, acumula o
+     *       código e adiciona automaticamente ao fim da leitura (ENTER ou pausa).
+     *       O botão "Adicionar" fica oculto.</li>
+     *   <li><b>Digitar</b>: o operador digita e só adiciona ao clicar em
+     *       "Adicionar" ou pressionar ENTER — nunca caractere a caractere. A
+     *       captura global fica desligada.</li>
+     * </ul>
+     */
+    private void configurarModos() {
+        ToggleGroup grupo = new ToggleGroup();
+        btnModoLeitor.setToggleGroup(grupo);
+        btnModoDigitar.setToggleGroup(grupo);
+        btnModoLeitor.setSelected(modoLeitor);
+        btnModoDigitar.setSelected(!modoLeitor);
+        // Impede desmarcar os dois (sempre um modo ativo).
+        grupo.selectedToggleProperty().addListener((obs, antigo, novo) -> {
+            if (novo == null && antigo != null) {
+                antigo.setSelected(true);
+                return;
+            }
+            modoLeitor = btnModoLeitor.isSelected();
+            aplicarModo();
+        });
+        aplicarModo();
+    }
+
+    /** Aplica a visibilidade/estado conforme o modo atual. */
+    private void aplicarModo() {
+        // Botão "Adicionar" só faz sentido no modo Digitar.
+        btnAdicionar.setVisible(!modoLeitor);
+        btnAdicionar.setManaged(!modoLeitor);
+        if (modoLeitor) {
+            esconderSugestoes();
+            scanField.setPromptText("Escaneie a etiqueta ou o código de barras…");
+        } else {
+            scanField.setPromptText("Digite o código e clique em Adicionar (ou ENTER)");
+        }
+        mostrarPronto();
+        focarScan();
     }
 
     // ----------------------------------------------------------------------
@@ -279,6 +330,9 @@ public class PdvController implements Refreshable {
      * continuar somando itens ao carrinho por trás da janela.
      */
     private boolean pdvRecebendoLeitura() {
+        if (!modoLeitor) {
+            return false; // no modo Digitar não há captura global do leitor
+        }
         var scene = pdvRoot.getScene();
         if (scene == null) {
             return false; // tela trocada: o filtro nem deveria mais existir
@@ -332,7 +386,7 @@ public class PdvController implements Refreshable {
         esconderSugestoes();
 
         buscaDebounce = new PauseTransition(DEBOUNCE_BUSCA);
-        buscaDebounce.setOnFinished(e -> buscarSugestoes());
+        buscaDebounce.setOnFinished(e -> resolverOuSugerir());
 
         scanField.textProperty().addListener((obs, antigo, novo) -> {
             if (suprimirBusca) {
@@ -522,6 +576,67 @@ public class PdvController implements Refreshable {
         }
         buscarSugestoes();
         focarScan();
+    }
+
+    /**
+     * Quando o texto do campo "assenta" (fim do debounce), decide o que fazer:
+     *
+     * <p><b>Se for um código exato</b> (etiqueta, código de barras ou SKU),
+     * adiciona o produto <b>automaticamente</b> ao carrinho — sem exigir ENTER nem
+     * clique. É isto que faz um leitor de celular (ex.: "Code to PC"), que às vezes
+     * não envia ENTER e digita mais devagar que um leitor USB, funcionar apenas
+     * estando na aba de Vendas.
+     *
+     * <p><b>Caso contrário</b> (texto com espaços ou que não casa com nenhum
+     * código), cai na busca textual, exibida como sugestões.
+     */
+    private void resolverOuSugerir() {
+        // No modo Digitar NUNCA adicionamos automaticamente enquanto o operador
+        // digita — apenas oferecemos sugestões. A inclusão só ocorre no ENTER ou
+        // no botão Adicionar (ver submeter()).
+        if (!modoLeitor) {
+            buscarSugestoes();
+            return;
+        }
+        String texto = scanField.getText();
+        if (texto == null || texto.isBlank()) {
+            esconderSugestoes();
+            return;
+        }
+        final String codigo = texto.trim();
+        // Texto com espaços é uma busca por nome/descrição, não um código.
+        if (codigo.chars().anyMatch(Character::isWhitespace)) {
+            buscarSugestoes();
+            return;
+        }
+        Task<Boolean> task = new Task<>() {
+            @Override
+            protected Boolean call() {
+                return UiContext.get().vendaService().localizarPorCodigo(codigo).isPresent();
+            }
+        };
+        task.setOnSucceeded(e -> Platform.runLater(() -> {
+            // Só age se o operador não mudou o texto enquanto consultávamos
+            // (ex.: começou a bipar outro código).
+            String atual = scanField.getText() == null ? "" : scanField.getText().trim();
+            if (!atual.equals(codigo)) {
+                return;
+            }
+            if (Boolean.TRUE.equals(task.getValue())) {
+                limparCampo();
+                esconderSugestoes();
+                ultimoEnvioMs = System.currentTimeMillis();
+                enfileirarAdicao(new PedidoAdicao(
+                        "Consultando " + codigo + "…",
+                        () -> UiContext.get().vendaService().adicionarPorCodigo(codigo),
+                        codigo));
+                focarScan();
+            } else {
+                buscarSugestoes();
+            }
+        }));
+        task.setOnFailed(e -> Platform.runLater(this::buscarSugestoes));
+        Thread.startVirtualThread(task);
     }
 
     /** Busca textual (nome/descrição/código) exibida como sugestões abaixo do campo. */
@@ -728,10 +843,9 @@ public class PdvController implements Refreshable {
             return;
         }
         StackPane host = PdvOverlay.host(pdvRoot.getScene());
-        PerguntaImpressaoDialog.mostrar(
-                host,
-                mensagemVenda != null ? mensagemVenda : ("Venda #" + venda.numero() + " concluída"),
-                imprimir -> mostrarVendaConcluida(venda, mensagemVenda, itens, imprimir, host));
+        // Sem o passo "Deseja imprimir o recibo?": vai direto para a tela de
+        // Venda concluída, que já oferece o botão de imprimir recibo (imprimirAgora=false).
+        mostrarVendaConcluida(venda, mensagemVenda, itens, false, host);
     }
 
     /** Passo 3 — resumo da venda concluída; a impressão, se pedida, roda a partir dele. */
@@ -906,7 +1020,10 @@ public class PdvController implements Refreshable {
     // ----------------------------------------------------------------------
 
     private void mostrarPronto() {
-        setStatus(STATUS_READY, "pdv-status-ready");
+        setStatus(modoLeitor
+                        ? "● Aguardando leitura — escaneie a etiqueta"
+                        : "Digite o código e clique em Adicionar (ou ENTER)",
+                "pdv-status-ready");
         if (statusReset != null) {
             statusReset.stop();
         }

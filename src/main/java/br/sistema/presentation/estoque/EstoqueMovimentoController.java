@@ -3,9 +3,7 @@ package br.sistema.presentation.estoque;
 import br.sistema.application.auth.Permissao;
 import br.sistema.application.port.persistence.EstoqueResumo;
 import br.sistema.application.service.EstoqueService;
-import br.sistema.domain.model.estoque.EstoqueRegras;
 import br.sistema.domain.model.estoque.Movimentacao;
-import br.sistema.domain.model.produto.Produto;
 import br.sistema.presentation.app.UiContext;
 import br.sistema.presentation.component.AppButton;
 import br.sistema.presentation.component.AppTableView;
@@ -49,24 +47,6 @@ public class EstoqueMovimentoController {
     private AppTextField ajusteObs;
 
     @FXML
-    private AppTextField inventarioContagem;
-
-    @FXML
-    private Label lblDivergencia;
-
-    @FXML
-    private AppTextField inventarioObs;
-
-    @FXML
-    private AppTextField transferDestinoCodigo;
-
-    @FXML
-    private AppTextField transferQty;
-
-    @FXML
-    private AppTextField transferObs;
-
-    @FXML
     private AppTableView<MovimentacaoRow> historicoTabela;
 
     @FXML
@@ -91,7 +71,6 @@ public class EstoqueMovimentoController {
             btnCancelar.getStyleClass().add("app-button-secondary");
         }
         configureHistoricoTable();
-        inventarioContagem.textProperty().addListener((obs, o, v) -> updateDivergencia());
         btnCancelar.setOnAction(e -> onCancel.getAsBoolean());
     }
 
@@ -100,7 +79,6 @@ public class EstoqueMovimentoController {
         this.onSuccess = onSuccess != null ? onSuccess : () -> {};
         this.onCancel = onCancel != null ? onCancel : () -> true;
         lblProduto.setText(estoqueRow.codigo() + " — " + estoqueRow.nome() + " (saldo: " + estoqueRow.quantidade() + ")");
-        updateDivergencia();
         boolean canManage = UiContext.get().authorizationService().has(Permissao.GERENCIAR_ESTOQUE);
         tabPane.getTabs().stream()
                 .filter(t -> !"Histórico".equals(t.getText()))
@@ -122,26 +100,7 @@ public class EstoqueMovimentoController {
                             entradaObs.getText());
                     case 1 -> service.registrarAjuste(row.produtoId(), parseSigned(ajusteDelta.getText()),
                             ajusteObs.getText());
-                    case 2 -> service.registrarInventario(row.produtoId(), parseNonNegative(inventarioContagem.getText()),
-                            inventarioObs.getText());
-                    case 3 -> {
-                        String destCodigo = transferDestinoCodigo.getText();
-                        Produto destino = UiContext.get().produtoService()
-                                .buscarPorCodigo(destCodigo)
-                                .orElseThrow(() -> new IllegalArgumentException(
-                                        "Produto destino não encontrado: " + destCodigo));
-                        if (destino.id().equals(row.produtoId())) {
-                            throw new IllegalArgumentException("Destino deve ser diferente do produto atual");
-                        }
-                        service.registrarTransferencia(
-                                row.produtoId(),
-                                destino.id(),
-                                parsePositive(transferQty.getText()),
-                                transferObs.getText()
-                        );
-                        yield null;
-                    }
-                    default -> throw new IllegalStateException("Selecione uma aba de movimentação");
+                    default -> throw new IllegalStateException("Selecione a aba Adicionar ou Ajuste");
                 };
             }
         };
@@ -168,16 +127,6 @@ public class EstoqueMovimentoController {
         Thread.startVirtualThread(task);
     }
 
-    private void updateDivergencia() {
-        try {
-            int contagem = parseNonNegative(inventarioContagem.getText());
-            int div = EstoqueRegras.calcularDivergenciaInventario(row.quantidade(), contagem);
-            lblDivergencia.setText("Divergência: " + div);
-        } catch (Exception e) {
-            lblDivergencia.setText("Divergência: —");
-        }
-    }
-
     private void configureHistoricoTable() {
         TableColumn<MovimentacaoRow, String> colTipo = new TableColumn<>();
         TableColumn<MovimentacaoRow, String> colQty = new TableColumn<>();
@@ -202,20 +151,9 @@ public class EstoqueMovimentoController {
 
     private static int parseSigned(String text) {
         if (text == null || text.isBlank()) {
-            throw new IllegalArgumentException("Informe o delta");
+            throw new IllegalArgumentException("Informe o ajuste");
         }
         return Integer.parseInt(text.trim());
-    }
-
-    private static int parseNonNegative(String text) {
-        if (text == null || text.isBlank()) {
-            throw new IllegalArgumentException("Informe a contagem física");
-        }
-        int value = Integer.parseInt(text.trim());
-        if (value < 0) {
-            throw new IllegalArgumentException("Contagem não pode ser negativa");
-        }
-        return value;
     }
 
     private void showError(String message) {

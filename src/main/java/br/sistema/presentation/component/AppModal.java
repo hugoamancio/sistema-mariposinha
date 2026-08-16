@@ -17,6 +17,11 @@ public final class AppModal {
     }
 
     public static void show(StackPane root, String title, Node content, Runnable onClose) {
+        show(root, title, content, onClose, false);
+    }
+
+    /** Variante larga (para conteúdos horizontais, ex.: movimentação de estoque). */
+    public static void show(StackPane root, String title, Node content, Runnable onClose, boolean wide) {
         StackPane overlay = new StackPane();
         overlay.getStyleClass().add("app-modal-overlay");
         overlay.setOpacity(0);
@@ -24,6 +29,9 @@ public final class AppModal {
         AppLabel titleLabel = AppLabel.title(title);
         VBox dialog = new VBox(12, titleLabel, content);
         dialog.getStyleClass().add("app-modal");
+        if (wide) {
+            dialog.getStyleClass().add("app-modal-wide");
+        }
         dialog.setAlignment(Pos.CENTER);
 
         AppButton closeButton = new AppButton("Fechar", AppButton.Variant.SECONDARY);

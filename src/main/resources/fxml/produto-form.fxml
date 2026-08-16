@@ -26,35 +26,29 @@
             </columnConstraints>
             <AppLabel text="Nome *" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
             <AppTextField fx:id="nomeField" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-            <AppLabel text="Código *" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="codigoField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-            <AppLabel text="Código barras" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="codigoBarrasField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-            <AppLabel text="Categoria" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="categoriaField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-            <AppLabel text="Marca" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="marcaField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
-            <AppLabel text="Cor" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="corField" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
-            <AppLabel text="Tamanho" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="tamanhoField" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
-            <AppLabel text="Quantidade *" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="quantidadeField" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-            <AppLabel text="Preço custo *" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="precoCustoField" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
-            <AppLabel text="Preço venda *" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="precoVendaField" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
-            <AppLabel text="Margem %" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
-            <AppLabel fx:id="margemLabel" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
-            <AppLabel text="Status" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="statusCombo" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
-            <AppLabel text="Identificador etiqueta" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="identificadorEtiquetaField" GridPane.rowIndex="12" GridPane.columnIndex="1"/>
-            <AppLabel text="Descrição" GridPane.rowIndex="13" GridPane.columnIndex="0"/>
+            <AppLabel text="Código barras" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="codigoBarrasField" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <AppLabel text="Categoria" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="categoriaField" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <AppLabel text="Marca" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="marcaField" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <AppLabel text="Cor" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="corField" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <AppLabel text="Tamanho" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="tamanhoField" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            <AppLabel text="Quantidade *" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="quantidadeField" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            <AppLabel text="Preço venda *" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="precoVendaField" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+            <AppLabel text="Status" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="statusCombo" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+            <AppLabel text="Identificador etiqueta" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="identificadorEtiquetaField" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+            <AppLabel text="Descrição" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
             <TextArea fx:id="descricaoArea" prefRowCount="3" wrapText="true"
-                      GridPane.rowIndex="13" GridPane.columnIndex="1"/>
-            <AppLabel text="Imagem" GridPane.rowIndex="14" GridPane.columnIndex="0"/>
-            <HBox spacing="8" GridPane.rowIndex="14" GridPane.columnIndex="1" alignment="CENTER_LEFT">
+                      GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+            <AppLabel text="Imagem" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+            <HBox spacing="8" GridPane.rowIndex="11" GridPane.columnIndex="1" alignment="CENTER_LEFT">
                 <AppLabel fx:id="imagemPathLabel"/>
                 <AppButton fx:id="btnEscolherImagem" text="Escolher imagem"/>
             </HBox>

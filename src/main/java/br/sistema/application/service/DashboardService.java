@@ -74,6 +74,45 @@ public final class DashboardService {
     }
 
     /**
+     * Total de vendas concluídas por dia, dentro do intervalo escolhido.
+     * Usado pela tela de Auditoria (ex.: soma das vendas do dia 15).
+     */
+    public java.util.List<TotalDiarioVendas> totaisDiariosDeVendas(
+            java.time.LocalDate inicio, java.time.LocalDate fim) {
+        authorizationService.require(Permissao.VER_RELATORIO_FINANCEIRO);
+        if (inicio == null || fim == null) {
+            throw new IllegalArgumentException("Informe as datas inicial e final");
+        }
+        if (inicio.isAfter(fim)) {
+            throw new IllegalArgumentException("A data inicial não pode ser posterior à final");
+        }
+        java.time.ZoneId zona = java.time.ZoneId.systemDefault();
+        java.time.Instant ini = inicio.atStartOfDay(zona).toInstant();
+        java.time.Instant f = fim.plusDays(1).atStartOfDay(zona).toInstant();
+
+        java.util.Map<java.time.LocalDate, long[]> qtd = new java.util.TreeMap<>();
+        java.util.Map<java.time.LocalDate, java.math.BigDecimal> soma = new java.util.HashMap<>();
+        for (br.sistema.application.port.persistence.VendaAgregadaLinha v
+                : dashboardRepository.listarVendasDoPeriodo(ini, f)) {
+            java.time.LocalDate dia = java.time.LocalDate.ofInstant(v.concluidaEm(), zona);
+            qtd.computeIfAbsent(dia, d -> new long[1])[0]++;
+            soma.merge(dia, v.total() != null ? v.total() : java.math.BigDecimal.ZERO,
+                    java.math.BigDecimal::add);
+        }
+        java.util.List<TotalDiarioVendas> resultado = new java.util.ArrayList<>();
+        for (var e : qtd.entrySet()) {
+            resultado.add(new TotalDiarioVendas(e.getKey(), e.getValue()[0],
+                    soma.getOrDefault(e.getKey(), java.math.BigDecimal.ZERO)));
+        }
+        return resultado;
+    }
+
+    /** Total de vendas de um dia (data, quantidade de vendas e soma dos valores). */
+    public record TotalDiarioVendas(
+            java.time.LocalDate data, long quantidade, java.math.BigDecimal total) {
+    }
+
+    /**
      * Carrega o painel para um período.
      *
      * @param blocos blocos complementares que a tela quer exibir; no máximo

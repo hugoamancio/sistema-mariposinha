@@ -14,87 +14,57 @@
 
 <VBox xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="br.sistema.presentation.estoque.EstoqueMovimentoController"
-      styleClass="estoque-mov-dialog" spacing="16" prefWidth="560">
+      styleClass="estoque-mov-dialog" spacing="16" prefWidth="760">
 
-    <!-- Cabeçalho -->
-    <VBox spacing="2">
-        <Label text="Movimentação de estoque" styleClass="text-title-2"/>
-        <Label text="Registre uma entrada, ajuste, inventário ou transferência do produto."
-               styleClass="app-label-muted" wrapText="true"/>
-    </VBox>
-
-    <!-- Produto selecionado (código — nome (saldo: N)) -->
+    <!-- Produto selecionado (o título do modal é fornecido pelo AppModal) -->
     <VBox styleClass="estoque-mov-produto" spacing="4">
         <Label text="Produto" styleClass="app-label-muted"/>
         <Label fx:id="lblProduto" styleClass="text-headline"/>
     </VBox>
 
-    <TabPane fx:id="tabPane" VBox.vgrow="ALWAYS">
-        <Tab text="Entrada" closable="false">
-            <VBox spacing="12">
-                <padding><Insets top="14" right="4" bottom="4" left="4"/></padding>
-                <VBox spacing="6">
-                    <Label text="Quantidade a adicionar" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="entradaQty" promptText="Ex.: 10"/>
-                </VBox>
-                <VBox spacing="6">
-                    <Label text="Observação (opcional)" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="entradaObs" promptText="Motivo da entrada"/>
-                </VBox>
-            </VBox>
-        </Tab>
-        <Tab text="Ajuste" closable="false">
-            <VBox spacing="12">
-                <padding><Insets top="14" right="4" bottom="4" left="4"/></padding>
-                <VBox spacing="6">
-                    <Label text="Ajuste de saldo (delta)" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="ajusteDelta" promptText="Use valor positivo ou negativo (ex.: -3)"/>
-                    <AppLabel text="Positivo adiciona, negativo remove do saldo atual." styleClass="app-label-muted"/>
-                </VBox>
-                <VBox spacing="6">
-                    <Label text="Observação (opcional)" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="ajusteObs" promptText="Motivo do ajuste"/>
-                </VBox>
-            </VBox>
-        </Tab>
-        <Tab text="Inventário" closable="false">
-            <VBox spacing="12">
-                <padding><Insets top="14" right="4" bottom="4" left="4"/></padding>
-                <VBox spacing="6">
-                    <Label text="Contagem física" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="inventarioContagem" promptText="Quantidade contada"/>
-                    <Label fx:id="lblDivergencia" styleClass="app-label-muted"/>
-                </VBox>
-                <VBox spacing="6">
-                    <Label text="Observação (opcional)" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="inventarioObs" promptText="Motivo do inventário"/>
-                </VBox>
-            </VBox>
-        </Tab>
-        <Tab text="Transferência" closable="false">
-            <VBox spacing="12">
-                <padding><Insets top="14" right="4" bottom="4" left="4"/></padding>
-                <VBox spacing="6">
-                    <Label text="Produto de destino" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="transferDestinoCodigo" promptText="Código do produto destino"/>
-                </VBox>
-                <VBox spacing="6">
-                    <Label text="Quantidade a transferir" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="transferQty" promptText="Ex.: 5"/>
-                </VBox>
-                <VBox spacing="6">
-                    <Label text="Observação (opcional)" styleClass="app-label-muted"/>
-                    <AppTextField fx:id="transferObs" promptText="Motivo da transferência"/>
-                </VBox>
-            </VBox>
-        </Tab>
-        <Tab text="Histórico" closable="false">
-            <VBox spacing="8">
-                <padding><Insets top="14" right="4" bottom="4" left="4"/></padding>
-                <AppTableView fx:id="historicoTabela" VBox.vgrow="ALWAYS" prefHeight="220"/>
-            </VBox>
-        </Tab>
-    </TabPane>
+    <!-- Layout horizontal: formulário à esquerda, histórico à direita -->
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <!-- Esquerda: operação -->
+        <VBox spacing="8" prefWidth="360" minWidth="320">
+            <Label text="Movimentar" styleClass="section-title"/>
+            <TabPane fx:id="tabPane" VBox.vgrow="ALWAYS">
+                <Tab text="Adicionar" closable="false">
+                    <VBox spacing="14">
+                        <padding><Insets top="16" right="4" bottom="4" left="4"/></padding>
+                        <VBox spacing="6">
+                            <Label text="Quantidade a adicionar" styleClass="app-label-muted"/>
+                            <AppTextField fx:id="entradaQty" promptText="Ex.: 10"/>
+                        </VBox>
+                        <VBox spacing="6">
+                            <Label text="Observação (opcional)" styleClass="app-label-muted"/>
+                            <AppTextField fx:id="entradaObs" promptText="Motivo da entrada"/>
+                        </VBox>
+                    </VBox>
+                </Tab>
+                <Tab text="Ajuste" closable="false">
+                    <VBox spacing="14">
+                        <padding><Insets top="16" right="4" bottom="4" left="4"/></padding>
+                        <VBox spacing="6">
+                            <Label text="Ajuste de saldo" styleClass="app-label-muted"/>
+                            <AppTextField fx:id="ajusteDelta" promptText="Positivo adiciona, negativo remove (ex.: -3)"/>
+                            <AppLabel text="Use para corrigir o saldo: positivo adiciona, negativo remove."
+                                      styleClass="app-label-muted"/>
+                        </VBox>
+                        <VBox spacing="6">
+                            <Label text="Observação (opcional)" styleClass="app-label-muted"/>
+                            <AppTextField fx:id="ajusteObs" promptText="Motivo do ajuste"/>
+                        </VBox>
+                    </VBox>
+                </Tab>
+            </TabPane>
+        </VBox>
+
+        <!-- Direita: histórico sempre visível -->
+        <VBox spacing="8" HBox.hgrow="ALWAYS">
+            <Label text="Histórico de movimentações" styleClass="section-title"/>
+            <AppTableView fx:id="historicoTabela" VBox.vgrow="ALWAYS" prefHeight="300"/>
+        </VBox>
+    </HBox>
 
     <Label fx:id="errorLabel" styleClass="app-label-error"/>
 

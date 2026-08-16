@@ -4,6 +4,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ListView?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -23,14 +24,21 @@
         -->
         <VBox styleClass="pdv-scan-bar" spacing="10">
             <HBox spacing="12" alignment="CENTER_LEFT">
+                <HBox styleClass="pdv-modo-toggle" alignment="CENTER_LEFT">
+                    <ToggleButton fx:id="btnModoLeitor" text="Leitor" styleClass="pdv-modo-btn"/>
+                    <ToggleButton fx:id="btnModoDigitar" text="Digitar" styleClass="pdv-modo-btn"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <HBox spacing="12" alignment="CENTER_LEFT">
                 <AppTextField fx:id="scanField" styleClass="pdv-scan-field"
-                              promptText="Buscar produto, código ou escanear etiqueta…  (F4)"
+                              promptText="Escaneie a etiqueta ou o código de barras…"
                               HBox.hgrow="ALWAYS"/>
                 <AppButton fx:id="btnAdicionar" text="Adicionar" minWidth="132"
                            styleClass="app-button app-button-primary"/>
             </HBox>
             <Label fx:id="scanStatus" styleClass="pdv-status pdv-status-ready"
-                   text="● Leitor pronto — digite, busque ou escaneie"/>
+                   text="● Aguardando leitura…"/>
             <ListView fx:id="sugestoesList" styleClass="pdv-sugestoes"
                       visible="false" managed="false" maxHeight="230"/>
         </VBox>

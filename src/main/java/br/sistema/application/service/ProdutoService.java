@@ -41,7 +41,9 @@ public final class ProdutoService {
     public Produto criar(ProdutoCadastro dados) {
         authorizationService.require(Permissao.GERENCIAR_PRODUTOS);
         validarCadastro(dados);
-        String codigo = ProdutoRegras.normalizeCodigo(dados.codigo());
+        String codigo = (dados.codigo() == null || dados.codigo().isBlank())
+                ? gerarCodigoUnico()
+                : ProdutoRegras.normalizeCodigo(dados.codigo());
         if (produtoRepository.existsByCodigo(codigo, null)) {
             throw new IllegalArgumentException("Já existe produto com o código: " + codigo);
         }
@@ -160,11 +162,28 @@ public final class ProdutoService {
         return ProdutoRegras.ehVendavel(findByIdOrThrow(id));
     }
 
+    /** Gera um código de produto único no formato aceito por {@code ProdutoRegras} (ex.: "PMK3F9A2"). */
+    private String gerarCodigoUnico() {
+        for (int tentativa = 0; tentativa < 30; tentativa++) {
+            String candidato = "P" + Long.toString(System.nanoTime(), 36).toUpperCase(java.util.Locale.ROOT);
+            if (candidato.length() > 50) {
+                candidato = candidato.substring(0, 50);
+            }
+            if (!produtoRepository.existsByCodigo(candidato, null)) {
+                return candidato;
+            }
+        }
+        throw new IllegalStateException("Não foi possível gerar um código único para o produto");
+    }
+
     private void validarCadastro(ProdutoCadastro dados) {
         if (dados.nome() == null || dados.nome().isBlank()) {
             throw new IllegalArgumentException("Nome é obrigatório");
         }
-        ProdutoRegras.validarFormatoCodigo(dados.codigo());
+        // Código em branco é permitido: será gerado automaticamente (ver criar()).
+        if (dados.codigo() != null && !dados.codigo().isBlank()) {
+            ProdutoRegras.validarFormatoCodigo(dados.codigo());
+        }
         ProdutoRegras.validarCodigoBarras(dados.codigoBarras());
         ProdutoRegras.validarPrecoCusto(dados.precoCusto() != null ? dados.precoCusto() : BigDecimal.ZERO);
         if (dados.precoVenda() == null || dados.precoVenda().signum() < 0) {

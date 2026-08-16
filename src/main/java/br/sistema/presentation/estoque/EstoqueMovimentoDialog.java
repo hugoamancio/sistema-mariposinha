@@ -28,7 +28,7 @@ public final class EstoqueMovimentoDialog {
                 dismiss.run();
                 return true;
             });
-            AppModal.show(host, "Movimentação de estoque", root, null);
+            AppModal.show(host, "Movimentação de estoque", root, null, true);
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load estoque-movimento.fxml", e);
         }

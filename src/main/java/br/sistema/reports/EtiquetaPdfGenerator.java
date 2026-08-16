@@ -31,7 +31,9 @@ import java.util.Locale;
 public final class EtiquetaPdfGenerator {
 
     private static final NumberFormat BRL = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
-    private static final int COLUNAS = 3;
+    // 2 colunas: etiquetas mais largas, deixando o código de barras maior e com
+    // mais espaço em branco ao redor (melhor leitura).
+    private static final int COLUNAS = 2;
 
     private EtiquetaPdfGenerator() {
     }
@@ -91,7 +93,7 @@ public final class EtiquetaPdfGenerator {
         PdfPCell cell = new PdfPCell();
         cell.setBorder(Rectangle.BOX);
         cell.setBorderColor(java.awt.Color.LIGHT_GRAY);
-        cell.setPadding(10);
+        cell.setPadding(16);
         cell.setHorizontalAlignment(Element.ALIGN_CENTER);
 
         Paragraph nome = new Paragraph(safe(dados.nomeProduto()), titulo);
@@ -100,19 +102,23 @@ public final class EtiquetaPdfGenerator {
 
         Paragraph codProduto = new Paragraph("Cód: " + safe(dados.codigoProduto()), corpo);
         codProduto.setAlignment(Element.ALIGN_CENTER);
+        codProduto.setSpacingAfter(10);
         cell.addElement(codProduto);
 
         if (dados.barcodePng() != null && dados.barcodePng().length > 0) {
             Image barcode = Image.getInstance(dados.barcodePng());
-            barcode.scaleToFit(150, 55);
+            // Maior e proporcional: barras mais grossas, sem esmagar um código longo.
+            barcode.scaleToFit(230, 70);
             barcode.setAlignment(Image.ALIGN_CENTER);
+            // Espaço em branco acima e abaixo, isolando o código de qualquer texto/borda.
+            barcode.setSpacingBefore(6);
+            barcode.setSpacingAfter(10);
             cell.addElement(barcode);
         }
 
         BigDecimal valor = dados.precoVenda() != null ? dados.precoVenda() : BigDecimal.ZERO;
         Paragraph precoP = new Paragraph(BRL.format(valor), preco);
         precoP.setAlignment(Element.ALIGN_CENTER);
-        precoP.setSpacingBefore(4);
         cell.addElement(precoP);
 
         return cell;

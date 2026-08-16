@@ -63,6 +63,7 @@ public class SistemaApp extends Application {
         stage.setMinWidth(MIN_WIDTH);
         stage.setMinHeight(MIN_HEIGHT);
         stage.centerOnScreen();
+        carregarIcones(stage);
 
         if (isDevShellEnabled()) {
             showMainShell(fakeDevSession());
@@ -116,6 +117,21 @@ public class SistemaApp extends Application {
             primaryStage.show();
         } catch (IOException e) {
             throw new IllegalStateException("Failed to load main-shell.fxml", e);
+        }
+    }
+
+    /** Ícone do app (janela/barra de tarefas). Vários tamanhos para nitidez. */
+    private void carregarIcones(Stage stage) {
+        for (String path : new String[]{
+                "/icons/app-icon-256.png", "/icons/app-icon-128.png", "/icons/app-icon-64.png"}) {
+            var url = getClass().getResource(path);
+            if (url != null) {
+                try {
+                    stage.getIcons().add(new javafx.scene.image.Image(url.toExternalForm()));
+                } catch (RuntimeException e) {
+                    log.warn("Não foi possível carregar o ícone {}: {}", path, e.getMessage());
+                }
+            }
         }
     }
 
