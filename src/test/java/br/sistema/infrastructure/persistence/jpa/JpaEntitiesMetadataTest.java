@@ -33,7 +33,8 @@ class JpaEntitiesMetadataTest {
                 .map(binding -> binding.getEntityName())
                 .collect(Collectors.toSet());
 
-        assertEquals(11, entityNames.size());
+        // 13 = 11 originais + DevolucaoEntity + ItemDevolucaoEntity (V6).
+        assertEquals(13, entityNames.size());
         assertTrue(entityNames.contains(UsuarioEntity.class.getName()));
     }
 }

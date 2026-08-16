@@ -1,5 +1,7 @@
 package br.sistema.infrastructure.persistence.jpa.mapper;
 
+import br.sistema.domain.model.fiscal.AmbienteFiscal;
+import br.sistema.domain.model.fiscal.DestinatarioNota;
 import br.sistema.domain.model.fiscal.NotaFiscal;
 import br.sistema.infrastructure.persistence.jpa.entity.NotaFiscalEntity;
 import br.sistema.infrastructure.persistence.jpa.entity.VendaEntity;
@@ -21,7 +23,18 @@ public final class NotaFiscalMapper {
                 Optional.ofNullable(entity.getChaveAcesso()),
                 Optional.ofNullable(entity.getXmlPath()),
                 Optional.ofNullable(entity.getEmitidaEm()),
-                entity.getCriadoEm()
+                entity.getCriadoEm(),
+                // Nota gravada antes da coluna existir não tem ambiente: tratá-la
+                // como homologação é o único palpite seguro — o oposto afirmaria
+                // valor fiscal que ela não tem.
+                entity.getAmbiente() == null ? AmbienteFiscal.HOMOLOGACAO : entity.getAmbiente(),
+                Optional.ofNullable(entity.getProtocoloAutorizacao()),
+                Optional.ofNullable(entity.getQrCode()),
+                Optional.ofNullable(entity.getUrlConsulta()),
+                Optional.ofNullable(entity.getMotivoRejeicao()),
+                new DestinatarioNota(
+                        Optional.ofNullable(entity.getDestinatarioDocumento()),
+                        Optional.ofNullable(entity.getDestinatarioNome()))
         );
     }
 
@@ -36,6 +49,13 @@ public final class NotaFiscalMapper {
         entity.setXmlPath(domain.xmlPath().orElse(null));
         entity.setEmitidaEm(domain.emitidaEm().orElse(null));
         entity.setCriadoEm(domain.criadoEm());
+        entity.setAmbiente(domain.ambiente());
+        entity.setProtocoloAutorizacao(domain.protocoloAutorizacao().orElse(null));
+        entity.setQrCode(domain.qrCode().orElse(null));
+        entity.setUrlConsulta(domain.urlConsulta().orElse(null));
+        entity.setMotivoRejeicao(domain.motivoRejeicao().orElse(null));
+        entity.setDestinatarioDocumento(domain.destinatario().documento().orElse(null));
+        entity.setDestinatarioNome(domain.destinatario().nome().orElse(null));
         return entity;
     }
 }

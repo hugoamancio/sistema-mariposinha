@@ -188,7 +188,7 @@ public final class EstoqueService {
                 estoque.quantidadeMinima(),
                 now
         );
-        Produto produtoSync = produtoComQuantidade(produto, novaQuantidade, now);
+        Produto produtoSync = produto.comQuantidade(novaQuantidade, now);
         int qtyMov = tipo == TipoMovimentacao.AJUSTE ? Math.abs(quantidade) : quantidade;
         Movimentacao movimentacao = new Movimentacao(
                 null,
@@ -219,7 +219,7 @@ public final class EstoqueService {
         Instant now = Instant.now();
         Estoque estoqueAtualizado = new Estoque(
                 estoque.id(), produtoId, novaQuantidade, estoque.quantidadeMinima(), now);
-        Produto produtoSync = produtoComQuantidade(produto, novaQuantidade, now);
+        Produto produtoSync = produto.comQuantidade(novaQuantidade, now);
         Movimentacao movimentacao = new Movimentacao(
                 null,
                 produtoId,
@@ -270,28 +270,6 @@ public final class EstoqueService {
                 .orElseThrow(() -> new IllegalArgumentException("Produto não encontrado: " + produtoId));
     }
 
-    private static Produto produtoComQuantidade(Produto produto, int quantidade, Instant atualizadoEm) {
-        return new Produto(
-                produto.id(),
-                produto.nome(),
-                produto.codigo(),
-                produto.codigoBarras(),
-                produto.categoria(),
-                produto.marca(),
-                produto.cor(),
-                produto.tamanho(),
-                quantidade,
-                produto.precoCusto(),
-                produto.precoVenda(),
-                produto.margemLucro(),
-                produto.descricao(),
-                produto.status(),
-                produto.imagemPath(),
-                produto.identificadorEtiqueta(),
-                produto.criadoEm(),
-                atualizadoEm
-        );
-    }
 
     private static EstoqueResumo toResumo(Estoque estoque, Produto produto) {
         return new EstoqueResumo(

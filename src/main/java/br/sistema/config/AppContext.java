@@ -9,6 +9,8 @@ import br.sistema.application.port.persistence.VendaRepository;
 import br.sistema.application.service.AuditoriaConsultaService;
 import br.sistema.application.service.AuditoriaService;
 import br.sistema.application.service.BackupService;
+import br.sistema.application.service.DevolucaoService;
+import br.sistema.application.service.EmitenteService;
 import br.sistema.application.service.EstoqueService;
 import br.sistema.application.service.ProdutoService;
 import br.sistema.application.service.UsuarioService;
@@ -108,6 +110,14 @@ public final class AppContext {
 
     public NotaFiscalService notaFiscalService() {
         return registry.getNotaFiscalService();
+    }
+
+    public EmitenteService emitenteService() {
+        return registry.getEmitenteService();
+    }
+
+    public DevolucaoService devolucaoService() {
+        return registry.getDevolucaoService();
     }
 
     public EtiquetaService etiquetaService() {

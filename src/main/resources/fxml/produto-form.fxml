@@ -6,6 +6,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.TextArea?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
@@ -39,20 +40,76 @@
             <AppLabel text="Quantidade *" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
             <AppTextField fx:id="quantidadeField" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
             <AppLabel text="Preço venda *" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="precoVendaField" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
-            <AppLabel text="Status" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="statusCombo" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
-            <AppLabel text="Identificador etiqueta" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
-            <AppTextField fx:id="identificadorEtiquetaField" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
-            <AppLabel text="Descrição" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="precoVendaField" promptText="0,00"
+                          GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+            <AppLabel text="Preço de custo" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+            <VBox spacing="2" GridPane.rowIndex="8" GridPane.columnIndex="1">
+                <AppTextField fx:id="precoCustoField" promptText="0,00"/>
+                <AppLabel text="Opcional. Com o custo preenchido, o produto entra no CMV e na margem."
+                          styleClass="app-label-muted" wrapText="true"/>
+            </VBox>
+            <AppLabel text="Garantia (dias)" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+            <VBox spacing="2" GridPane.rowIndex="9" GridPane.columnIndex="1">
+                <AppTextField fx:id="garantiaDiasField" promptText="ex.: 90"/>
+                <AppLabel text="Opcional. Contada a partir da data da venda; aparece na tela de devoluções."
+                          styleClass="app-label-muted" wrapText="true"/>
+            </VBox>
+            <AppLabel text="Status" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="statusCombo" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+            <AppLabel text="Identificador etiqueta" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="identificadorEtiquetaField" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+            <AppLabel text="Descrição" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
             <TextArea fx:id="descricaoArea" prefRowCount="3" wrapText="true"
-                      GridPane.rowIndex="10" GridPane.columnIndex="1"/>
-            <AppLabel text="Imagem" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
-            <HBox spacing="8" GridPane.rowIndex="11" GridPane.columnIndex="1" alignment="CENTER_LEFT">
-                <AppLabel fx:id="imagemPathLabel"/>
-                <AppButton fx:id="btnEscolherImagem" text="Escolher imagem"/>
-            </HBox>
+                      GridPane.rowIndex="12" GridPane.columnIndex="1"/>
         </GridPane>
+
+        <!--
+          Dados fiscais. Separados do bloco comercial de propósito: são
+          preenchidos pelo contador da loja, não pelo operador do caixa, e ficam
+          todos opcionais — produto sem eles continua vendável, apenas não compõe
+          nota fiscal. O aviso abaixo diz exatamente o que falta.
+        -->
+        <Separator/>
+        <VBox spacing="4">
+            <AppLabel text="Dados fiscais" styleClass="config-section-title"/>
+            <AppLabel fx:id="fiscalAjudaLabel" wrapText="true" styleClass="app-label-muted"
+                      text="Opcionais para vender. Obrigatórios para emitir nota fiscal — consulte o contador da loja para os valores corretos."/>
+        </VBox>
+        <GridPane hgap="12" vgap="10">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="35"/>
+                <ColumnConstraints percentWidth="65"/>
+            </columnConstraints>
+            <AppLabel text="NCM" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="ncmField" promptText="8 dígitos, ex.: 61091000"
+                          GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+            <AppLabel text="CFOP" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="cfopField" promptText="4 dígitos, ex.: 5102 (venda no estado)"
+                          GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+            <AppLabel text="CST / CSOSN de ICMS" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="cstIcmsField" promptText="ex.: 102 (Simples Nacional)"
+                          GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <AppLabel text="Unidade comercial" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="unidadeComercialField" promptText="UN, PC, KG…"
+                          GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <AppLabel text="Origem da mercadoria" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+            <ComboBox fx:id="origemCombo" maxWidth="Infinity"
+                      GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+            <AppLabel text="CEST" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="cestField" promptText="7 dígitos — só se houver substituição tributária"
+                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+            <AppLabel text="GTIN / EAN" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="gtinField" promptText="Deixe vazio se não for código de fabricante"
+                          GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            <AppLabel text="CST de PIS" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="cstPisField" promptText="ex.: 49"
+                          GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+            <AppLabel text="CST de COFINS" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+            <AppTextField fx:id="cstCofinsField" promptText="ex.: 49"
+                          GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+        </GridPane>
+        <AppLabel fx:id="fiscalPendenciaLabel" wrapText="true" styleClass="app-label-muted"/>
+
         <AppLabel fx:id="errorLabel" styleClass="app-label-error"/>
         <HBox spacing="8" alignment="CENTER_RIGHT">
             <AppButton fx:id="btnSalvar" text="Salvar"/>

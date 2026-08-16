@@ -364,6 +364,12 @@ class VendaServiceTest {
     }
 
     static final class FakeVendaRepository implements VendaRepository {
+
+        @Override
+        public java.util.Optional<br.sistema.domain.model.venda.Venda> findByNumero(long numero) {
+            // Fake para os testes: varre o que está guardado, como o real faria por índice.
+            return vendas.stream().filter(v -> v.numero() == numero).findFirst();
+        }
         private final List<Venda> vendas = new ArrayList<>();
         private final AtomicLong ids = new AtomicLong(1);
         private final AtomicLong numeros = new AtomicLong(1);

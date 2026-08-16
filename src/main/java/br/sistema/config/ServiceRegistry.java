@@ -4,6 +4,9 @@ import br.sistema.application.auth.AuthenticationService;
 import br.sistema.application.auth.AuthorizationService;
 import br.sistema.application.auth.SessionManager;
 import br.sistema.application.port.persistence.AuditoriaRepository;
+import br.sistema.application.port.persistence.CmvRepository;
+import br.sistema.application.port.persistence.ConfiguracaoRepository;
+import br.sistema.application.port.persistence.DevolucaoRepository;
 import br.sistema.application.port.persistence.EstoqueRepository;
 import br.sistema.application.port.persistence.MovimentacaoRepository;
 import br.sistema.application.port.persistence.ConcluirVendaPort;
@@ -17,6 +20,7 @@ import br.sistema.application.port.persistence.DashboardRepository;
 import br.sistema.application.port.persistence.EtiquetaRepository;
 import br.sistema.application.port.persistence.NotaFiscalRepository;
 import br.sistema.application.port.persistence.VendaRepository;
+import br.sistema.application.port.reports.ExportacaoDadosPort;
 import br.sistema.application.port.reports.RelatorioExportPort;
 import br.sistema.application.port.security.PasswordHasher;
 import br.sistema.application.port.backup.BackupExternoPort;
@@ -24,6 +28,8 @@ import br.sistema.application.port.backup.LocalBackupPort;
 import br.sistema.application.service.AuditoriaConsultaService;
 import br.sistema.application.service.AuditoriaService;
 import br.sistema.application.service.BackupService;
+import br.sistema.application.service.DevolucaoService;
+import br.sistema.application.service.EmitenteService;
 import br.sistema.application.service.EstoqueService;
 import br.sistema.application.service.DashboardService;
 import br.sistema.application.service.EtiquetaService;
@@ -50,6 +56,9 @@ import br.sistema.infrastructure.persistence.jpa.JpaProperties;
 import br.sistema.infrastructure.persistence.jpa.JpaUnitOfWork;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaAuditoriaRepository;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaConcluirVendaRepository;
+import br.sistema.infrastructure.persistence.jpa.repository.JpaCmvRepository;
+import br.sistema.infrastructure.persistence.jpa.repository.JpaConfiguracaoRepository;
+import br.sistema.infrastructure.persistence.jpa.repository.JpaDevolucaoRepository;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaEstoqueRepository;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaMovimentacaoRepository;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaProdutoRepository;
@@ -59,6 +68,7 @@ import br.sistema.infrastructure.persistence.jpa.repository.JpaEtiquetaRepositor
 import br.sistema.infrastructure.persistence.jpa.repository.JpaNotaFiscalRepository;
 import br.sistema.infrastructure.persistence.jpa.repository.JpaVendaRepository;
 import br.sistema.reports.JasperRelatorioExportAdapter;
+import br.sistema.reports.XlsxExportacaoDadosAdapter;
 import br.sistema.infrastructure.persistence.port.DataSourceProvider;
 import br.sistema.security.crypto.BcryptPasswordHasher;
 import org.slf4j.Logger;
@@ -93,6 +103,8 @@ public final class ServiceRegistry {
     private final ProdutoService produtoService;
     private final VendaService vendaService;
     private final NotaFiscalService notaFiscalService;
+    private final EmitenteService emitenteService;
+    private final DevolucaoService devolucaoService;
     private final EtiquetaService etiquetaService;
     private final EtiquetaImpressaoPort etiquetaImpressaoPort;
     private final DashboardRepository dashboardRepository;
@@ -126,6 +138,8 @@ public final class ServiceRegistry {
             ProdutoService produtoService,
             VendaService vendaService,
             NotaFiscalService notaFiscalService,
+            EmitenteService emitenteService,
+            DevolucaoService devolucaoService,
             EtiquetaService etiquetaService,
             EtiquetaImpressaoPort etiquetaImpressaoPort,
             DashboardRepository dashboardRepository,
@@ -158,6 +172,8 @@ public final class ServiceRegistry {
         this.produtoService = produtoService;
         this.vendaService = vendaService;
         this.notaFiscalService = notaFiscalService;
+        this.emitenteService = emitenteService;
+        this.devolucaoService = devolucaoService;
         this.etiquetaService = etiquetaService;
         this.etiquetaImpressaoPort = etiquetaImpressaoPort;
         this.dashboardRepository = dashboardRepository;
@@ -253,6 +269,16 @@ public final class ServiceRegistry {
                 auditoriaService
         );
         NotaFiscalRepository notaFiscalRepository = new JpaNotaFiscalRepository(emfProvider, unitOfWork);
+        ConfiguracaoRepository configuracaoRepository = new JpaConfiguracaoRepository(emfProvider, unitOfWork);
+        EmitenteService emitenteService = new EmitenteService(
+                configuracaoRepository,
+                authorizationService,
+                sessionManager,
+                auditoriaService
+        );
+        // Ponto único de troca de provedor fiscal. Quando o adaptador da API
+        // real existir, é aqui — e só aqui — que ele entra, selecionado por
+        // configuração, no mesmo padrão já usado para impressão e backup.
         FiscalEmissorPort fiscalEmissorPort = new StubFiscalEmissorAdapter();
         NotaFiscalImpressaoPort notaFiscalImpressaoPort = config.printEnabled()
                 ? new JavaFxNotaFiscalImpressaoAdapter(config.printLabelWidthMm(), config.printShowDialog())
@@ -267,6 +293,7 @@ public final class ServiceRegistry {
                 sessionManager,
                 auditoriaService
         );
+        notaFiscalService.setEmitenteService(emitenteService);
         VendaService vendaService = new VendaService(
                 vendaRepository,
                 produtoRepository,
@@ -277,13 +304,31 @@ public final class ServiceRegistry {
                 auditoriaService,
                 notaFiscalService
         );
+        DevolucaoRepository devolucaoRepository = new JpaDevolucaoRepository(
+                emfProvider, unitOfWork, movimentacaoRepository, jpaEstoqueRepository);
+        DevolucaoService devolucaoService = new DevolucaoService(
+                devolucaoRepository,
+                vendaRepository,
+                produtoRepository,
+                authorizationService,
+                sessionManager,
+                auditoriaService
+        );
+        // Troca com produto novo gera venda nova pelo mesmo caminho do PDV.
+        devolucaoService.setConcluirVendaPort(concluirVendaPort);
+        devolucaoService.setNotaFiscalService(notaFiscalService);
+        CmvRepository cmvRepository = new JpaCmvRepository(emfProvider);
         DashboardRepository dashboardRepository = new JpaDashboardRepository(emfProvider);
         DashboardService dashboardService = new DashboardService(
                 dashboardRepository,
                 estoqueRepository,
                 authorizationService
         );
+        dashboardService.setDevolucaoRepository(devolucaoRepository);
+        dashboardService.setCmvRepository(cmvRepository);
         RelatorioExportPort relatorioExportPort = new JasperRelatorioExportAdapter(
+                dataSourceProvider.getDataSource());
+        ExportacaoDadosPort exportacaoDadosPort = new XlsxExportacaoDadosAdapter(
                 dataSourceProvider.getDataSource());
         RelatorioService relatorioService = new RelatorioService(
                 relatorioExportPort,
@@ -291,6 +336,7 @@ public final class ServiceRegistry {
                 sessionManager,
                 auditoriaService
         );
+        relatorioService.setExportacaoDadosPort(exportacaoDadosPort);
 
         LocalBackupPort localBackupPort = new SqliteBackupAdapter();
         BackupExternoPort backupExternoPort = "logging".equalsIgnoreCase(config.backupExternoMode())
@@ -337,6 +383,8 @@ public final class ServiceRegistry {
                 produtoService,
                 vendaService,
                 notaFiscalService,
+                emitenteService,
+                devolucaoService,
                 etiquetaService,
                 etiquetaImpressaoPort,
                 dashboardRepository,
@@ -431,6 +479,14 @@ public final class ServiceRegistry {
 
     public NotaFiscalService getNotaFiscalService() {
         return notaFiscalService;
+    }
+
+    public EmitenteService getEmitenteService() {
+        return emitenteService;
+    }
+
+    public DevolucaoService getDevolucaoService() {
+        return devolucaoService;
     }
 
     public EtiquetaService getEtiquetaService() {

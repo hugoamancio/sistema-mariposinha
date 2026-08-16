@@ -22,6 +22,8 @@ public record VisaoDashboard(
         Granularidade granularidade,
         IndicadoresPeriodo atual,
         IndicadoresPeriodo anterior,
+        long devolucoesQuantidade,
+        BigDecimal devolucoesValor,
         List<PontoDashboard> serie,
         List<ProdutoRankingLinha> topProdutosPorQuantidade,
         List<ProdutoRankingLinha> topProdutosPorValor,
@@ -34,6 +36,7 @@ public record VisaoDashboard(
 ) {
 
     public VisaoDashboard {
+        devolucoesValor = devolucoesValor == null ? BigDecimal.ZERO : devolucoesValor;
         serie = imutavel(serie);
         topProdutosPorQuantidade = imutavel(topProdutosPorQuantidade);
         topProdutosPorValor = imutavel(topProdutosPorValor);

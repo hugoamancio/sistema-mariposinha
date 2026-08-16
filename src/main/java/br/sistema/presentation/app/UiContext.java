@@ -3,6 +3,8 @@ package br.sistema.presentation.app;
 import br.sistema.application.auth.AuthenticationService;
 import br.sistema.application.auth.AuthorizationService;
 import br.sistema.application.auth.SessionManager;
+import br.sistema.application.service.DevolucaoService;
+import br.sistema.application.service.EmitenteService;
 import br.sistema.application.service.EstoqueService;
 import br.sistema.application.service.ProdutoService;
 import br.sistema.application.port.impressao.EtiquetaImpressaoPort;
@@ -112,6 +114,14 @@ public final class UiContext {
 
     public NotaFiscalService notaFiscalService() {
         return appContext.notaFiscalService();
+    }
+
+    public EmitenteService emitenteService() {
+        return appContext.emitenteService();
+    }
+
+    public DevolucaoService devolucaoService() {
+        return appContext.devolucaoService();
     }
 
     public EtiquetaService etiquetaService() {

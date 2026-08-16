@@ -35,6 +35,8 @@
                     onAction="#onToggleNav"/>
             <Button fx:id="btnVendas" text="Vendas" onAction="#onNavVendas"
                     maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
+            <Button fx:id="btnDevolucoes" text="Devoluções" onAction="#onNavDevolucoes"
+                    maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
             <Button fx:id="btnEstoque" text="Estoque" onAction="#onNavEstoque"
                     maxWidth="Infinity" styleClass="app-button app-button-secondary nav-button"/>
             <Button fx:id="btnDashboard" text="Dashboard" onAction="#onNavDashboard"

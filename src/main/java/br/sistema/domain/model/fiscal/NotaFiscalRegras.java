@@ -5,11 +5,15 @@ import br.sistema.domain.model.venda.StatusVenda;
 import java.util.Optional;
 
 /**
- * Pure fiscal business rules (SDD §12.2).
+ * Regras fiscais puras (SDD §12.2).
  */
 public final class NotaFiscalRegras {
 
     private static final int NUMERO_WIDTH = 9;
+
+    /** Justificativa de cancelamento/inutilização: mínimo exigido pelo layout. */
+    private static final int JUSTIFICATIVA_MIN = 15;
+    private static final int JUSTIFICATIVA_MAX = 255;
 
     private NotaFiscalRegras() {
     }
@@ -29,19 +33,53 @@ public final class NotaFiscalRegras {
     }
 
     /**
-     * Uma emissão ativa (EMITIDA) por venda; PENDENTE/ERRO permitem nova tentativa.
+     * Bloqueia nova emissão apenas quando já existe nota <b>autorizada</b> para a
+     * venda.
+     *
+     * <p>Antes, qualquer nota anterior bloqueava. Isso confundia dois casos
+     * distintos: uma nota autorizada (que de fato não pode ser duplicada — seria
+     * dupla tributação sobre a mesma venda) e uma nota rejeitada ou em erro, que
+     * precisa justamente poder ser reemitida. Nota cancelada também libera
+     * reemissão: a venda existiu e continua exigindo documento.
      */
     public static void validarPodeEmitirNova(Optional<StatusNotaFiscal> statusExistente) {
-        if (statusExistente.isPresent() && statusExistente.get() == StatusNotaFiscal.EMITIDA) {
+        if (statusExistente.isPresent() && statusExistente.get().autorizada()) {
             throw new IllegalArgumentException(
                     "Já existe nota fiscal emitida para esta venda");
         }
     }
 
     public static void validarPodeReimprimir(StatusNotaFiscal status) {
-        if (status != StatusNotaFiscal.EMITIDA) {
+        if (!status.autorizada()) {
             throw new IllegalArgumentException(
                     "Reimpressão permitida apenas para nota emitida (status atual: " + status + ")");
+        }
+    }
+
+    /**
+     * Só nota autorizada pode ser cancelada — não se cancela o que a SEFAZ nunca
+     * autorizou. Numeração consumida sem autorização se resolve por inutilização.
+     */
+    public static void validarPodeCancelar(StatusNotaFiscal status) {
+        if (!status.autorizada()) {
+            throw new IllegalArgumentException(
+                    "Só é possível cancelar uma nota autorizada (status atual: " + status.rotulo() + ")");
+        }
+    }
+
+    /**
+     * A justificativa vai no evento enviado à SEFAZ, que impõe o tamanho mínimo.
+     * Barrar aqui evita descobrir o problema só na rejeição do evento.
+     */
+    public static void validarJustificativa(String justificativa) {
+        String texto = justificativa == null ? "" : justificativa.trim();
+        if (texto.length() < JUSTIFICATIVA_MIN) {
+            throw new IllegalArgumentException(
+                    "A justificativa deve ter pelo menos " + JUSTIFICATIVA_MIN + " caracteres");
+        }
+        if (texto.length() > JUSTIFICATIVA_MAX) {
+            throw new IllegalArgumentException(
+                    "A justificativa deve ter no máximo " + JUSTIFICATIVA_MAX + " caracteres");
         }
     }
 

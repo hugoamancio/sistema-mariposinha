@@ -18,4 +18,10 @@ public interface VendaRepository {
     Optional<Venda> findAbertaPorUsuario(long usuarioId);
 
     void cancelarAberta(long vendaId);
+
+    /**
+     * Busca pelo número visível no recibo — é o que o cliente traz no balcão
+     * ao pedir troca ou devolução.
+     */
+    Optional<Venda> findByNumero(long numero);
 }

@@ -93,7 +93,10 @@ public final class JpaConcluirVendaRepository extends JpaRepositorySupport imple
                 estoque.quantidadeMinima(),
                 now
         );
-        Produto produtoSync = produtoComQuantidade(produto, novaQuantidade, now);
+        // Produto.comQuantidade preserva dados fiscais e garantia. A versão
+        // antiga reconstruía o record com a forma reduzida do construtor, o que
+        // apagava o NCM/CFOP do produto a cada venda concluída.
+        Produto produtoSync = produto.comQuantidade(novaQuantidade, now);
         Movimentacao movimentacao = new Movimentacao(
                 null,
                 item.produtoId(),
@@ -111,26 +114,4 @@ public final class JpaConcluirVendaRepository extends JpaRepositorySupport imple
         em.flush();
     }
 
-    private static Produto produtoComQuantidade(Produto produto, int quantidade, Instant atualizadoEm) {
-        return new Produto(
-                produto.id(),
-                produto.nome(),
-                produto.codigo(),
-                produto.codigoBarras(),
-                produto.categoria(),
-                produto.marca(),
-                produto.cor(),
-                produto.tamanho(),
-                quantidade,
-                produto.precoCusto(),
-                produto.precoVenda(),
-                produto.margemLucro(),
-                produto.descricao(),
-                produto.status(),
-                produto.imagemPath(),
-                produto.identificadorEtiqueta(),
-                produto.criadoEm(),
-                atualizadoEm
-        );
-    }
 }

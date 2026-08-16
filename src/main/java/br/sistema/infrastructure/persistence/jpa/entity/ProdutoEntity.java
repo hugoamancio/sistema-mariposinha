@@ -73,6 +73,39 @@ public class ProdutoEntity {
     @Column(name = "atualizado_em", nullable = false)
     private Instant atualizadoEm;
 
+    // Classificação fiscal (V5). Nulável: produto cadastrado antes da
+    // integração fiscal continua vendável; a ausência só bloqueia a nota.
+    @Column(length = 8)
+    private String ncm;
+
+    @Column(length = 7)
+    private String cest;
+
+    @Column(length = 4)
+    private String cfop;
+
+    @Column(name = "unidade_comercial", length = 6)
+    private String unidadeComercial;
+
+    @Column(name = "origem_mercadoria", nullable = false)
+    private int origemMercadoria;
+
+    @Column(name = "cst_icms", length = 4)
+    private String cstIcms;
+
+    @Column(name = "cst_pis", length = 2)
+    private String cstPis;
+
+    @Column(name = "cst_cofins", length = 2)
+    private String cstCofins;
+
+    @Column(length = 14)
+    private String gtin;
+
+    // Garantia em dias, contada da conclusão da venda (V6). Nulo = sem garantia.
+    @Column(name = "garantia_dias")
+    private Integer garantiaDias;
+
     public ProdutoEntity() {
     }
 
@@ -218,5 +251,85 @@ public class ProdutoEntity {
 
     public void setAtualizadoEm(Instant atualizadoEm) {
         this.atualizadoEm = atualizadoEm;
+    }
+
+    public String getNcm() {
+        return ncm;
+    }
+
+    public void setNcm(String ncm) {
+        this.ncm = ncm;
+    }
+
+    public String getCest() {
+        return cest;
+    }
+
+    public void setCest(String cest) {
+        this.cest = cest;
+    }
+
+    public String getCfop() {
+        return cfop;
+    }
+
+    public void setCfop(String cfop) {
+        this.cfop = cfop;
+    }
+
+    public String getUnidadeComercial() {
+        return unidadeComercial;
+    }
+
+    public void setUnidadeComercial(String unidadeComercial) {
+        this.unidadeComercial = unidadeComercial;
+    }
+
+    public int getOrigemMercadoria() {
+        return origemMercadoria;
+    }
+
+    public void setOrigemMercadoria(int origemMercadoria) {
+        this.origemMercadoria = origemMercadoria;
+    }
+
+    public String getCstIcms() {
+        return cstIcms;
+    }
+
+    public void setCstIcms(String cstIcms) {
+        this.cstIcms = cstIcms;
+    }
+
+    public String getCstPis() {
+        return cstPis;
+    }
+
+    public void setCstPis(String cstPis) {
+        this.cstPis = cstPis;
+    }
+
+    public String getCstCofins() {
+        return cstCofins;
+    }
+
+    public void setCstCofins(String cstCofins) {
+        this.cstCofins = cstCofins;
+    }
+
+    public String getGtin() {
+        return gtin;
+    }
+
+    public void setGtin(String gtin) {
+        this.gtin = gtin;
+    }
+
+    public Integer getGarantiaDias() {
+        return garantiaDias;
+    }
+
+    public void setGarantiaDias(Integer garantiaDias) {
+        this.garantiaDias = garantiaDias;
     }
 }

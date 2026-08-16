@@ -23,4 +23,11 @@
     </HBox>
     <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
     <Label fx:id="statusLabel" styleClass="app-label-muted"/>
+    <!--
+      Indicadores de custo (CMV do mês, estoque a custo). Só aparecem para quem
+      tem a permissão financeira — custo revela o lucro da loja, informação do
+      dono, não do balcão.
+    -->
+    <Label fx:id="cmvLabel" styleClass="app-label-muted" wrapText="true"
+           visible="false" managed="false"/>
 </VBox>

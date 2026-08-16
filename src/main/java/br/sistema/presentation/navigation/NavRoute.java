@@ -2,6 +2,7 @@ package br.sistema.presentation.navigation;
 
 public enum NavRoute {
     VENDAS("Vendas", "🛒", 5),
+    DEVOLUCOES("Devoluções", "↩", 0),
     ESTOQUE("Estoque", "📦", 6),
     DASHBOARD("Dashboard", "📊", 11),
     PRODUTOS("Produtos", "🏷", 5),

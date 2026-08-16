@@ -61,6 +61,25 @@ public final class JpaVendaRepository extends JpaRepositorySupport implements Ve
     }
 
     @Override
+    public Optional<Venda> findByNumero(long numero) {
+        return withEntityManager(em -> {
+            List<VendaEntity> found = em.createQuery(
+                            "SELECT v FROM VendaEntity v WHERE v.numero = :numero",
+                            VendaEntity.class)
+                    .setParameter("numero", numero)
+                    .setMaxResults(1)
+                    .getResultList();
+            if (found.isEmpty()) {
+                return Optional.empty();
+            }
+            VendaEntity entity = found.getFirst();
+            entity.getItens().size();
+            entity.getPagamentos().size();
+            return Optional.of(VendaMapper.toDomain(entity));
+        });
+    }
+
+    @Override
     public long proximoNumero() {
         return withEntityManager(em -> {
             Long max = em.createQuery("SELECT COALESCE(MAX(v.numero), 0) FROM VendaEntity v", Long.class)

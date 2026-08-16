@@ -1,5 +1,7 @@
 package br.sistema.infrastructure.persistence.jpa.mapper;
 
+import br.sistema.domain.model.fiscal.DadosFiscaisProduto;
+import br.sistema.domain.model.fiscal.OrigemMercadoria;
 import br.sistema.domain.model.produto.Produto;
 import br.sistema.infrastructure.persistence.jpa.entity.ProdutoEntity;
 
@@ -29,8 +31,37 @@ public final class ProdutoMapper {
                 Optional.ofNullable(entity.getImagemPath()),
                 Optional.ofNullable(entity.getIdentificadorEtiqueta()),
                 entity.getCriadoEm(),
-                entity.getAtualizadoEm()
+                entity.getAtualizadoEm(),
+                dadosFiscaisDe(entity),
+                Optional.ofNullable(entity.getGarantiaDias())
         );
+    }
+
+    private static DadosFiscaisProduto dadosFiscaisDe(ProdutoEntity entity) {
+        return new DadosFiscaisProduto(
+                Optional.ofNullable(entity.getNcm()),
+                Optional.ofNullable(entity.getCest()),
+                Optional.ofNullable(entity.getCfop()),
+                Optional.ofNullable(entity.getUnidadeComercial()),
+                origemDe(entity.getOrigemMercadoria()),
+                Optional.ofNullable(entity.getCstIcms()),
+                Optional.ofNullable(entity.getCstPis()),
+                Optional.ofNullable(entity.getCstCofins()),
+                Optional.ofNullable(entity.getGtin())
+        );
+    }
+
+    /**
+     * Um código de origem fora da tabela oficial (banco editado à mão, dado
+     * corrompido) não pode derrubar a listagem de produtos inteira — cai no
+     * valor mais comum e o problema aparece na emissão, não na tela.
+     */
+    private static OrigemMercadoria origemDe(int codigo) {
+        try {
+            return OrigemMercadoria.porCodigo(codigo);
+        } catch (IllegalArgumentException e) {
+            return OrigemMercadoria.NACIONAL;
+        }
     }
 
     public static ProdutoEntity toEntity(Produto domain) {
@@ -53,6 +84,18 @@ public final class ProdutoMapper {
         entity.setIdentificadorEtiqueta(domain.identificadorEtiqueta().orElse(null));
         entity.setCriadoEm(domain.criadoEm());
         entity.setAtualizadoEm(domain.atualizadoEm());
+
+        DadosFiscaisProduto fiscais = domain.dadosFiscais();
+        entity.setNcm(fiscais.ncm().orElse(null));
+        entity.setCest(fiscais.cest().orElse(null));
+        entity.setCfop(fiscais.cfop().orElse(null));
+        entity.setUnidadeComercial(fiscais.unidadeComercial().orElse(null));
+        entity.setOrigemMercadoria(fiscais.origem().codigo());
+        entity.setCstIcms(fiscais.cstIcms().orElse(null));
+        entity.setCstPis(fiscais.cstPis().orElse(null));
+        entity.setCstCofins(fiscais.cstCofins().orElse(null));
+        entity.setGtin(fiscais.gtin().orElse(null));
+        entity.setGarantiaDias(domain.garantiaDias().orElse(null));
         return entity;
     }
 }

@@ -45,6 +45,9 @@ public class EstoqueController implements Refreshable {
     @FXML
     private Label statusLabel;
 
+    @FXML
+    private Label cmvLabel;
+
     private final javafx.collections.ObservableList<EstoqueRow> rows =
             javafx.collections.FXCollections.observableArrayList();
 
@@ -125,6 +128,49 @@ public class EstoqueController implements Refreshable {
             log.warn("Failed to load inventory", task.getException());
             statusLabel.setText("Erro ao carregar estoque");
         }));
+        Thread.startVirtualThread(task);
+        atualizarCmv();
+    }
+
+    /**
+     * CMV do mês corrente + valor do estoque a custo. Só para quem tem a
+     * permissão financeira; para os demais o label nem aparece. Produto sem
+     * custo informado fica fora da conta — e o texto diz quantos são, para o
+     * número nunca fingir uma precisão que não tem.
+     */
+    private void atualizarCmv() {
+        if (!UiContext.get().authorizationService().has(Permissao.VER_RELATORIO_FINANCEIRO)) {
+            return;
+        }
+        Task<br.sistema.application.service.DashboardService.ResumoCmv> task = new Task<>() {
+            @Override
+            protected br.sistema.application.service.DashboardService.ResumoCmv call() {
+                java.time.LocalDate hoje = java.time.LocalDate.now();
+                return UiContext.get().dashboardService()
+                        .resumoCmv(hoje.withDayOfMonth(1), hoje);
+            }
+        };
+        task.setOnSucceeded(e -> Platform.runLater(() -> {
+            var resumo = task.getValue();
+            cmvLabel.setVisible(true);
+            cmvLabel.setManaged(true);
+            if (!resumo.temBase()) {
+                cmvLabel.setText("CMV indisponível: nenhum produto tem preço de custo informado. "
+                        + "Preencha o custo no cadastro do produto para acompanhar o CMV.");
+                return;
+            }
+            java.text.NumberFormat brl =
+                    java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("pt-BR"));
+            StringBuilder texto = new StringBuilder()
+                    .append("CMV do mês: ").append(brl.format(resumo.cmvPeriodo()))
+                    .append("  ·  Estoque a custo: ").append(brl.format(resumo.valorEstoqueACusto()));
+            if (resumo.produtosSemCusto() > 0) {
+                texto.append("  ·  ").append(resumo.produtosSemCusto())
+                        .append(" produto(s) sem custo informado (fora da conta)");
+            }
+            cmvLabel.setText(texto.toString());
+        }));
+        task.setOnFailed(e -> log.warn("Falha ao calcular o CMV", task.getException()));
         Thread.startVirtualThread(task);
     }
 

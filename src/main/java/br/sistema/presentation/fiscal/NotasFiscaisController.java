@@ -356,21 +356,14 @@ public class NotasFiscaisController implements Refreshable {
         tabela.getColumns().setAll(colVenda, colNumero, colStatus, colEmitida, colChave);
     }
 
+    // Rótulo e estilo vivem no próprio enum: a lista de situações cresceu com a
+    // integração fiscal (aguardando SEFAZ, contingência, inutilizada) e mantê-la
+    // em switches espalhados garantia que uma delas ficasse para trás.
     private static String rotuloDe(StatusNotaFiscal status) {
-        return switch (status) {
-            case EMITIDA -> "Autorizada";
-            case PENDENTE -> "Em processamento";
-            case ERRO -> "Rejeitada";
-            case CANCELADA -> "Cancelada";
-        };
+        return status.rotulo();
     }
 
     private static String estiloDe(StatusNotaFiscal status) {
-        return switch (status) {
-            case EMITIDA -> "badge-success";
-            case PENDENTE -> "badge-warning";
-            case ERRO -> "badge-danger";
-            case CANCELADA -> "badge-neutral";
-        };
+        return status.estiloBadge();
     }
 }

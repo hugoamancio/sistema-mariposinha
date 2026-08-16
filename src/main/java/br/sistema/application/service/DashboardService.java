@@ -62,6 +62,9 @@ public final class DashboardService {
     private final DashboardRepository dashboardRepository;
     private final EstoqueRepository estoqueRepository;
     private final AuthorizationService authorizationService;
+    /** Opcionais (injetados por setter): sem eles, fechamento e CMV degradam para zero. */
+    private br.sistema.application.port.persistence.DevolucaoRepository devolucaoRepository;
+    private br.sistema.application.port.persistence.CmvRepository cmvRepository;
 
     public DashboardService(
             DashboardRepository dashboardRepository,
@@ -71,6 +74,15 @@ public final class DashboardService {
         this.dashboardRepository = dashboardRepository;
         this.estoqueRepository = estoqueRepository;
         this.authorizationService = authorizationService;
+    }
+
+    public void setDevolucaoRepository(
+            br.sistema.application.port.persistence.DevolucaoRepository devolucaoRepository) {
+        this.devolucaoRepository = devolucaoRepository;
+    }
+
+    public void setCmvRepository(br.sistema.application.port.persistence.CmvRepository cmvRepository) {
+        this.cmvRepository = cmvRepository;
     }
 
     /**
@@ -113,6 +125,118 @@ public final class DashboardService {
     }
 
     /**
+     * Fechamento de um dia: as vendas uma a uma, a quebra por forma de pagamento
+     * e os produtos que saíram.
+     *
+     * <p>Existe para o PDF de fechamento diário da Auditoria. A quebra por forma
+     * é o miolo: é ela que responde "quanto entrou em dinheiro na gaveta" versus
+     * "quanto veio pela maquininha" — a conferência que se faz ao fechar o caixa.
+     */
+    public FechamentoDiario fechamentoDoDia(java.time.LocalDate dia) {
+        authorizationService.require(Permissao.VER_RELATORIO_FINANCEIRO);
+        if (dia == null) {
+            throw new IllegalArgumentException("Informe o dia");
+        }
+        java.time.ZoneId zona = java.time.ZoneId.systemDefault();
+        java.time.Instant inicio = dia.atStartOfDay(zona).toInstant();
+        java.time.Instant fim = dia.plusDays(1).atStartOfDay(zona).toInstant();
+
+        java.util.List<br.sistema.application.dto.VendaResumoLinha> vendas =
+                dashboardRepository.ultimasVendasDoPeriodo(LIMITE_VENDAS_FECHAMENTO, inicio, fim);
+        java.util.List<br.sistema.application.dto.PagamentoFormaResumo> pagamentos =
+                dashboardRepository.resumoPagamentosPorForma(inicio, fim);
+        java.util.List<br.sistema.application.dto.ProdutoRankingLinha> produtos =
+                dashboardRepository.topProdutosPorQuantidade(LIMITE_PRODUTOS_FECHAMENTO, inicio, fim);
+
+        java.math.BigDecimal total = java.math.BigDecimal.ZERO;
+        long unidades = 0;
+        for (br.sistema.application.port.persistence.VendaAgregadaLinha v
+                : dashboardRepository.listarVendasDoPeriodo(inicio, fim)) {
+            total = total.add(v.total() != null ? v.total() : java.math.BigDecimal.ZERO);
+            unidades += v.unidades();
+        }
+        long quantidade = dashboardRepository.contarVendas(inicio, fim);
+        java.math.BigDecimal ticket = quantidade == 0
+                ? java.math.BigDecimal.ZERO
+                : total.divide(java.math.BigDecimal.valueOf(quantidade), 2, java.math.RoundingMode.HALF_UP);
+
+        var devolucoes = devolucaoRepository == null
+                ? br.sistema.application.port.persistence.DevolucaoRepository.ResumoDevolucoes.VAZIO
+                : devolucaoRepository.resumoPeriodo(inicio, fim);
+
+        return new FechamentoDiario(dia, quantidade, total, ticket, unidades,
+                vendas, pagamentos, produtos,
+                devolucoes.quantidade(), devolucoes.valorTotal());
+    }
+
+    /**
+     * Resumo de custo para a tela de Estoque: CMV do período, valor do estoque
+     * a custo e quantos produtos estão fora da conta por não terem custo.
+     *
+     * <p>Exige a permissão financeira: custo e margem revelam o lucro da loja,
+     * informação do dono, não do balcão.
+     */
+    public ResumoCmv resumoCmv(java.time.LocalDate inicio, java.time.LocalDate fim) {
+        authorizationService.require(Permissao.VER_RELATORIO_FINANCEIRO);
+        if (cmvRepository == null) {
+            return new ResumoCmv(java.math.BigDecimal.ZERO, java.math.BigDecimal.ZERO, 0, 0);
+        }
+        java.time.ZoneId zona = java.time.ZoneId.systemDefault();
+        java.time.Instant ini = inicio.atStartOfDay(zona).toInstant();
+        java.time.Instant f = fim.plusDays(1).atStartOfDay(zona).toInstant();
+        return new ResumoCmv(
+                cmvRepository.cmvPeriodo(ini, f),
+                cmvRepository.valorEstoqueACusto(),
+                cmvRepository.contarProdutosAtivosComCusto(),
+                cmvRepository.contarProdutosAtivosSemCusto());
+    }
+
+    /** Números de custo prontos para a tela. */
+    public record ResumoCmv(
+            java.math.BigDecimal cmvPeriodo,
+            java.math.BigDecimal valorEstoqueACusto,
+            long produtosComCusto,
+            long produtosSemCusto
+    ) {
+        /** {@code true} se há base para mostrar CMV (algum produto tem custo). */
+        public boolean temBase() {
+            return produtosComCusto > 0;
+        }
+    }
+
+    /**
+     * Teto de vendas listadas individualmente no PDF de fechamento. Um dia de
+     * varejo não passa disso; se passar, o PDF avisa que a lista foi cortada em
+     * vez de omitir em silêncio.
+     */
+    private static final int LIMITE_VENDAS_FECHAMENTO = 500;
+    private static final int LIMITE_PRODUTOS_FECHAMENTO = 20;
+
+    /** Fechamento de um dia, pronto para virar PDF. */
+    public record FechamentoDiario(
+            java.time.LocalDate dia,
+            long quantidadeVendas,
+            java.math.BigDecimal total,
+            java.math.BigDecimal ticketMedio,
+            long unidadesVendidas,
+            java.util.List<br.sistema.application.dto.VendaResumoLinha> vendas,
+            java.util.List<br.sistema.application.dto.PagamentoFormaResumo> pagamentosPorForma,
+            java.util.List<br.sistema.application.dto.ProdutoRankingLinha> produtos,
+            long devolucoesQuantidade,
+            java.math.BigDecimal devolucoesValor
+    ) {
+        /** {@code true} se a listagem de vendas foi truncada pelo limite. */
+        public boolean listaTruncada() {
+            return vendas.size() >= LIMITE_VENDAS_FECHAMENTO;
+        }
+
+        /** O que de fato ficou no dia: vendas menos devoluções. */
+        public java.math.BigDecimal totalLiquido() {
+            return total.subtract(devolucoesValor);
+        }
+    }
+
+    /**
      * Carrega o painel para um período.
      *
      * @param blocos blocos complementares que a tela quer exibir; no máximo
@@ -138,13 +262,21 @@ public final class DashboardService {
         List<VendaAgregadaLinha> vendasAnteriores =
                 dashboardRepository.listarVendasDoPeriodo(anterior.inicioEm(zone), anterior.fimEm(zone));
 
+        // Devoluções descontam do faturamento e das peças. Sem isso, uma venda
+        // devolvida inteira continuaria "faturada" no painel — e o dono tomaria
+        // decisão em cima de dinheiro que já saiu pela porta.
+        var devolucoesAtuais = resumoDevolucoes(inicio, fim);
+        var devolucoesAnteriores = resumoDevolucoes(anterior.inicioEm(zone), anterior.fimEm(zone));
+
         Granularidade granularidade = DashboardRegras.granularidadePara(periodo.inicio(), periodo.fim());
 
         return new VisaoDashboard(
                 periodo,
                 granularidade,
-                totalizar(vendasAtuais),
-                totalizar(vendasAnteriores),
+                liquido(totalizar(vendasAtuais), devolucoesAtuais),
+                liquido(totalizar(vendasAnteriores), devolucoesAnteriores),
+                devolucoesAtuais.quantidade(),
+                devolucoesAtuais.valorTotal(),
                 montarSerie(vendasAtuais, periodo, granularidade, zone),
                 selecionados.contains(BlocoDashboard.TOP_PRODUTOS)
                         ? dashboardRepository.topProdutosPorQuantidade(LIMITE_TOP_PRODUTOS, inicio, fim)
@@ -175,6 +307,34 @@ public final class DashboardService {
     // ----------------------------------------------------------------------
     // Derivações puras sobre as vendas do período
     // ----------------------------------------------------------------------
+
+    private br.sistema.application.port.persistence.DevolucaoRepository.ResumoDevolucoes resumoDevolucoes(
+            Instant inicio, Instant fim) {
+        return devolucaoRepository == null
+                ? br.sistema.application.port.persistence.DevolucaoRepository.ResumoDevolucoes.VAZIO
+                : devolucaoRepository.resumoPeriodo(inicio, fim);
+    }
+
+    /**
+     * Aplica as devoluções aos indicadores: faturamento e peças ficam líquidos.
+     *
+     * <p>O que fica <b>bruto</b>, de propósito: o nº de vendas (a venda
+     * aconteceu; a devolução não apaga o evento) e o ticket médio (é o valor
+     * médio por venda no balcão — dividir o líquido pelas vendas produziria um
+     * número que não corresponde a nenhuma venda real).
+     */
+    private static IndicadoresPeriodo liquido(
+            IndicadoresPeriodo bruto,
+            br.sistema.application.port.persistence.DevolucaoRepository.ResumoDevolucoes devolucoes) {
+        if (devolucoes.valorTotal().signum() == 0 && devolucoes.unidades() == 0) {
+            return bruto;
+        }
+        return new IndicadoresPeriodo(
+                escala(bruto.faturamento().subtract(devolucoes.valorTotal())),
+                bruto.vendas(),
+                bruto.ticketMedio(),
+                Math.max(0, bruto.unidades() - devolucoes.unidades()));
+    }
 
     private static IndicadoresPeriodo totalizar(List<VendaAgregadaLinha> vendas) {
         if (vendas.isEmpty()) {

@@ -36,11 +36,14 @@ public final class AuditoriaService {
     public static final String ACAO_VENDA_CANCELADA = "VENDA_CANCELADA";
     public static final String ACAO_VENDA_PAGAMENTO = "VENDA_PAGAMENTO";
     public static final String ACAO_VENDA_CONCLUIDA = "VENDA_CONCLUIDA";
+    public static final String ACAO_VENDA_DEVOLUCAO = "VENDA_DEVOLUCAO";
     public static final String ENTIDADE_VENDA = "VENDA";
     public static final String ACAO_NOTA_FISCAL_EMITIDA = "NOTA_FISCAL_EMITIDA";
     public static final String ACAO_NOTA_FISCAL_IMPRESSA = "NOTA_FISCAL_IMPRESSA";
     public static final String ACAO_NOTA_FISCAL_REIMPRESSA = "NOTA_FISCAL_REIMPRESSA";
     public static final String ACAO_NOTA_FISCAL_ERRO = "NOTA_FISCAL_ERRO";
+    public static final String ACAO_NOTA_FISCAL_CANCELADA = "NOTA_FISCAL_CANCELADA";
+    public static final String ACAO_CONFIG_FISCAL_ALTERADA = "CONFIG_FISCAL_ALTERADA";
     public static final String ENTIDADE_NOTA_FISCAL = "NOTA_FISCAL";
     public static final String ACAO_ETIQUETA_GERADA = "ETIQUETA_GERADA";
     public static final String ACAO_ETIQUETA_IMPRESSA = "ETIQUETA_IMPRESSA";
@@ -206,6 +209,28 @@ public final class AuditoriaService {
                 ENTIDADE_NOTA_FISCAL,
                 notaId,
                 resultado,
+                machineName(),
+                detalhes,
+                Instant.now()
+        ));
+    }
+
+    /**
+     * Registra alteração dos dados fiscais do emitente.
+     *
+     * <p>Rastreável de propósito: quem mudou o CNPJ, o regime tributário ou o
+     * ambiente da loja alterou como toda nota subsequente é emitida. Trocar
+     * homologação por produção sem deixar registro seria o pior tipo de mudança
+     * silenciosa — a partir dali as notas passam a ter efeito jurídico.
+     */
+    public void registrarConfiguracaoFiscal(SessionContext session, String detalhes) {
+        registrar(new LogAuditoria(
+                null,
+                Optional.of(session.usuarioId()),
+                ACAO_CONFIG_FISCAL_ALTERADA,
+                ENTIDADE_SISTEMA,
+                0L,
+                RESULTADO_SUCESSO,
                 machineName(),
                 detalhes,
                 Instant.now()

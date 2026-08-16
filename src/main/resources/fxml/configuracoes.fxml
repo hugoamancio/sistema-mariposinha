@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ProgressIndicator?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTextField?>
 
 <!--
   Configurações segue o mesmo design system das demais telas (Auditoria,
@@ -27,6 +31,96 @@
 
         <Label text="Configurações" styleClass="text-title-1"/>
         <Label text="Preferências e manutenção desta instalação." styleClass="app-label-muted"/>
+
+        <!--
+          Emissão fiscal. Fica antes do backup por ser o bloco que decide se a
+          loja consegue emitir nota — e porque o estado "não configurado" precisa
+          ser a primeira coisa que o administrador vê ao abrir esta tela.
+        -->
+        <VBox styleClass="app-card" spacing="12">
+            <Label text="Emissão fiscal (NFC-e)" styleClass="config-section-title"/>
+            <Label fx:id="fiscalResumoLabel" styleClass="app-label-muted" wrapText="true"/>
+            <Label fx:id="fiscalPendenciasLabel" styleClass="app-label-muted" wrapText="true"/>
+
+            <Separator/>
+
+            <GridPane hgap="12" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="32"/>
+                    <ColumnConstraints percentWidth="68"/>
+                </columnConstraints>
+                <Label text="CNPJ" styleClass="config-field-label"
+                       GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="cnpjField" promptText="00.000.000/0000-00"
+                              GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Razão social" styleClass="config-field-label"
+                       GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="razaoSocialField"
+                              GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Nome fantasia" styleClass="config-field-label"
+                       GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="nomeFantasiaField"
+                              GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Inscrição Estadual" styleClass="config-field-label"
+                       GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="inscricaoEstadualField" promptText="ISENTO se for o caso"
+                              GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Regime tributário" styleClass="config-field-label"
+                       GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="regimeCombo" maxWidth="Infinity"
+                          GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Ambiente" styleClass="config-field-label"
+                       GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="ambienteCombo" maxWidth="Infinity"
+                          GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Série da NFC-e" styleClass="config-field-label"
+                       GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="serieField"
+                              GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                <Label text="Logradouro" styleClass="config-field-label"
+                       GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="logradouroField"
+                              GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                <Label text="Número" styleClass="config-field-label"
+                       GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="numeroField"
+                              GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                <Label text="Complemento" styleClass="config-field-label"
+                       GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="complementoField"
+                              GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+                <Label text="Bairro" styleClass="config-field-label"
+                       GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="bairroField"
+                              GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+                <Label text="Município" styleClass="config-field-label"
+                       GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="municipioField"
+                              GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+                <Label text="Código IBGE do município" styleClass="config-field-label"
+                       GridPane.rowIndex="12" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="codigoIbgeField" promptText="7 dígitos, ex.: 3170206"
+                              GridPane.rowIndex="12" GridPane.columnIndex="1"/>
+                <Label text="UF" styleClass="config-field-label"
+                       GridPane.rowIndex="13" GridPane.columnIndex="0"/>
+                <ComboBox fx:id="ufCombo" maxWidth="Infinity"
+                          GridPane.rowIndex="13" GridPane.columnIndex="1"/>
+                <Label text="CEP" styleClass="config-field-label"
+                       GridPane.rowIndex="14" GridPane.columnIndex="0"/>
+                <AppTextField fx:id="cepField" promptText="00000-000"
+                              GridPane.rowIndex="14" GridPane.columnIndex="1"/>
+            </GridPane>
+
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <AppButton fx:id="btnSalvarFiscal" text="Salvar dados fiscais"
+                           onAction="#onSalvarFiscal" styleClass="app-button app-button-primary"/>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Label fx:id="fiscalStatusLabel" styleClass="app-label-muted" wrapText="true"/>
+            <Label styleClass="app-label-muted" wrapText="true"
+                   text="Credenciais (CSC, certificado digital, token do provedor) não são guardadas aqui — este banco vai inteiro para o arquivo de backup."/>
+        </VBox>
 
         <VBox styleClass="app-card" spacing="12">
             <Label text="Backup do banco de dados" styleClass="config-section-title"/>
@@ -52,11 +146,29 @@
                 <Region HBox.hgrow="ALWAYS"/>
             </HBox>
             <Label fx:id="backupStatusLabel" styleClass="app-label-muted" wrapText="true"/>
+
+            <Separator/>
+
+            <Label text="Exportar dados para Excel" styleClass="config-field-label"/>
+            <Label text="Planilha .xlsx com todos os dados da loja — produtos, estoque, vendas, itens vendidos, pagamentos, resumo por dia, notas fiscais, movimentações e auditoria. Uma aba para cada assunto. Serve para conferência, contabilidade e para levar os dados embora se um dia quiser trocar de sistema."
+                   styleClass="app-label-muted" wrapText="true"/>
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <AppButton fx:id="btnExportarExcel" text="Exportar para Excel"
+                           onAction="#onExportarExcel" styleClass="app-button"/>
+                <ProgressIndicator fx:id="exportProgress" visible="false" managed="false"
+                                   prefWidth="22" prefHeight="22"/>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Label fx:id="exportStatusLabel" styleClass="app-label-muted" wrapText="true"/>
         </VBox>
 
         <VBox styleClass="app-card" spacing="12">
             <Label text="Restauração" styleClass="config-section-title"/>
-            <Label text="A restauração é feita fora do sistema, com o banco fechado. Use o arquivo de backup mais recente da pasta acima e siga o procedimento do PostgreSQL (pg_restore) documentado na instalação."
+            <Label text="A restauração é feita com o sistema fechado, substituindo o arquivo do banco:"
+                   styleClass="app-label-muted" wrapText="true"/>
+            <Label text="1. Feche o sistema por completo.&#10;2. Abra o .zip mais recente da pasta de backup acima.&#10;3. Extraia o arquivo sistema.db de dentro dele.&#10;4. Substitua o arquivo data/sistema.db da instalação pelo extraído.&#10;5. Abra o sistema — as migrações necessárias rodam sozinhas."
+                   styleClass="app-label-muted" wrapText="true"/>
+            <Label text="Guarde uma cópia do banco atual antes de substituir: a restauração descarta tudo que foi registrado depois da data do backup."
                    styleClass="app-label-muted" wrapText="true"/>
         </VBox>
     </VBox>

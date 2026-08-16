@@ -1,7 +1,9 @@
 package br.sistema.infrastructure.persistence.jpa;
 
 import br.sistema.infrastructure.persistence.jpa.entity.ConfiguracaoEntity;
+import br.sistema.infrastructure.persistence.jpa.entity.DevolucaoEntity;
 import br.sistema.infrastructure.persistence.jpa.entity.EstoqueEntity;
+import br.sistema.infrastructure.persistence.jpa.entity.ItemDevolucaoEntity;
 import br.sistema.infrastructure.persistence.jpa.entity.EtiquetaEntity;
 import br.sistema.infrastructure.persistence.jpa.entity.ItemVendaEntity;
 import br.sistema.infrastructure.persistence.jpa.entity.LogAuditoriaEntity;
@@ -28,7 +30,9 @@ public final class JpaEntities {
             NotaFiscalEntity.class,
             EtiquetaEntity.class,
             LogAuditoriaEntity.class,
-            ConfiguracaoEntity.class
+            ConfiguracaoEntity.class,
+            DevolucaoEntity.class,
+            ItemDevolucaoEntity.class
     };
 
     private JpaEntities() {

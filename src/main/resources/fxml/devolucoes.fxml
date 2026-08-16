@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import br.sistema.presentation.component.AppButton?>
+<?import br.sistema.presentation.component.AppTableView?>
+<?import br.sistema.presentation.component.AppTextField?>
+
+<!--
+  Devoluções e trocas. Fluxo em duas etapas na mesma tela: buscar a venda pelo
+  número do recibo (o papel que o cliente traz), marcar quantidades e confirmar.
+  Abaixo, o histórico recente — que também é a resposta para "essa peça já foi
+  devolvida antes?".
+-->
+<ScrollPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="br.sistema.presentation.devolucao.DevolucoesController"
+            fitToWidth="true">
+    <VBox spacing="16">
+        <padding>
+            <Insets top="4" right="4" bottom="4" left="4"/>
+        </padding>
+
+        <Label text="Devoluções e trocas" styleClass="text-title-1"/>
+
+        <VBox styleClass="app-card" spacing="12">
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <AppTextField fx:id="numeroVendaField" promptText="Número da venda (do recibo)"
+                              prefWidth="240"/>
+                <AppButton fx:id="btnBuscar" text="Buscar venda"
+                           styleClass="app-button app-button-primary"/>
+                <Region HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <Label fx:id="vendaInfoLabel" styleClass="app-label-muted" wrapText="true"/>
+
+            <AppTableView fx:id="tabelaItens" prefHeight="240"/>
+
+            <Separator/>
+
+            <HBox spacing="12" alignment="CENTER_LEFT">
+                <VBox spacing="4">
+                    <Label text="Operação" styleClass="app-label-muted"/>
+                    <ComboBox fx:id="tipoCombo" prefWidth="160"/>
+                </VBox>
+                <VBox spacing="4">
+                    <Label text="Reembolso" styleClass="app-label-muted"/>
+                    <ComboBox fx:id="reembolsoCombo" prefWidth="220"/>
+                </VBox>
+                <VBox spacing="4" HBox.hgrow="ALWAYS">
+                    <Label text="Motivo (opcional)" styleClass="app-label-muted"/>
+                    <AppTextField fx:id="motivoField" promptText="ex.: tamanho não serviu"/>
+                </VBox>
+            </HBox>
+
+            <!--
+              Troca por outro produto: o cliente escolhe peças novas do estoque
+              e o sistema acerta a diferença. Só aparece quando o reembolso é
+              "Troca por outro produto".
+            -->
+            <VBox fx:id="trocaBox" spacing="10" visible="false" managed="false">
+                <Separator/>
+                <Label text="Produtos levados em troca" styleClass="config-section-title"/>
+                <HBox spacing="8" alignment="CENTER_LEFT">
+                    <AppTextField fx:id="novoProdutoField" HBox.hgrow="ALWAYS"
+                                  promptText="Código, código de barras ou etiqueta do produto novo"/>
+                    <Spinner fx:id="novoQtdSpinner" prefWidth="90"/>
+                    <AppButton fx:id="btnAdicionarNovo" text="Adicionar"/>
+                </HBox>
+                <AppTableView fx:id="tabelaNovos" prefHeight="140"/>
+                <Label fx:id="resumoTrocaLabel" styleClass="app-label-muted" wrapText="true"/>
+                <HBox spacing="12" alignment="CENTER_LEFT">
+                    <VBox fx:id="diferencaBox" spacing="4" visible="false" managed="false">
+                        <Label text="Cliente paga a diferença em" styleClass="app-label-muted"/>
+                        <ComboBox fx:id="formaDiferencaCombo" prefWidth="200"/>
+                    </VBox>
+                    <VBox fx:id="sobraBox" spacing="4" visible="false" managed="false">
+                        <Label text="Sobra devolvida ao cliente em" styleClass="app-label-muted"/>
+                        <ComboBox fx:id="formaSobraCombo" prefWidth="200"/>
+                    </VBox>
+                </HBox>
+            </VBox>
+
+            <HBox spacing="8" alignment="CENTER_LEFT">
+                <Label fx:id="totalLabel" styleClass="config-section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <AppButton fx:id="btnConfirmar" text="Registrar devolução"
+                           styleClass="app-button app-button-primary"/>
+            </HBox>
+            <Label fx:id="statusLabel" styleClass="app-label-muted" wrapText="true"/>
+        </VBox>
+
+        <VBox styleClass="app-card" spacing="8">
+            <Label text="Devoluções recentes" styleClass="config-section-title"/>
+            <AppTableView fx:id="tabelaHistorico" prefHeight="200"/>
+        </VBox>
+    </VBox>
+</ScrollPane>

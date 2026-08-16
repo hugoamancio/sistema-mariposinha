@@ -311,6 +311,15 @@ public class DashboardController implements Refreshable {
 
     private void atualizarIndicadores() {
         lblFaturamento.setText(moeda.format(visao.atual().faturamento()));
+        // Faturamento é LÍQUIDO de devoluções; o tooltip diz quanto foi
+        // descontado, para o número nunca parecer "errado" a quem soma na mão.
+        if (visao.devolucoesValor().signum() > 0) {
+            lblFaturamento.setTooltip(new javafx.scene.control.Tooltip(
+                    "Já desconta " + moeda.format(visao.devolucoesValor())
+                            + " de " + visao.devolucoesQuantidade() + " devolução(ões) no período"));
+        } else {
+            lblFaturamento.setTooltip(null);
+        }
         lblVendas.setText(inteiro.format(visao.atual().vendas()));
         lblTicket.setText(moeda.format(visao.atual().ticketMedio()));
         lblProdutos.setText(inteiro.format(visao.atual().unidades()));

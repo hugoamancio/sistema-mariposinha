@@ -11,6 +11,10 @@ import br.sistema.application.port.fiscal.ResultadoEmissaoFiscal;
 import br.sistema.application.port.persistence.NotaFiscalRepository;
 import br.sistema.application.port.persistence.ProdutoRepository;
 import br.sistema.application.port.persistence.VendaRepository;
+import br.sistema.domain.model.fiscal.AmbienteFiscal;
+import br.sistema.domain.model.fiscal.DestinatarioNota;
+import br.sistema.domain.model.fiscal.Emitente;
+import br.sistema.domain.model.fiscal.FormaPagamentoFiscal;
 import br.sistema.domain.model.fiscal.NotaFiscal;
 import br.sistema.domain.model.fiscal.NotaFiscalRegras;
 import br.sistema.domain.model.fiscal.StatusNotaFiscal;
@@ -38,6 +42,13 @@ public final class NotaFiscalService {
     private final AuthorizationService authorizationService;
     private final SessionManager sessionManager;
     private final AuditoriaService auditoriaService;
+    /**
+     * Opcional: quando ausente, a emissão segue com emitente não configurado —
+     * é o cenário do emissor simulado e dos testes de unidade. Injetado por
+     * setter, e não pelo construtor, para não obrigar cada chamada existente a
+     * conhecer a configuração fiscal.
+     */
+    private EmitenteService emitenteService;
 
     public NotaFiscalService(
             NotaFiscalRepository notaFiscalRepository,
@@ -57,6 +68,10 @@ public final class NotaFiscalService {
         this.authorizationService = authorizationService;
         this.sessionManager = sessionManager;
         this.auditoriaService = auditoriaService;
+    }
+
+    public void setEmitenteService(EmitenteService emitenteService) {
+        this.emitenteService = emitenteService;
     }
 
     public Optional<NotaFiscal> emitirParaVenda(Long vendaId) {
@@ -87,27 +102,31 @@ public final class NotaFiscalService {
             resultado = fiscalEmissorPort.emit(dados);
         } catch (RuntimeException ex) {
             log.error("Emissor fiscal lançou exceção para venda {}", vendaId, ex);
-            resultado = new ResultadoEmissaoFiscal(
-                    false,
-                    Optional.empty(),
-                    Optional.empty(),
-                    Optional.of(mensagemLegivel(ex)));
+            resultado = ResultadoEmissaoFiscal.falhaTecnica(mensagemLegivel(ex));
         }
 
         Instant criadoEm = existente.map(NotaFiscal::criadoEm).orElse(agora);
         Long notaId = existente.map(NotaFiscal::id).orElse(null);
+        String serie = dados.serie().orElse(SERIE_PADRAO);
+        AmbienteFiscal ambiente = dados.emitente().ambiente();
 
         if (resultado.sucesso()) {
             NotaFiscal emitida = new NotaFiscal(
                     notaId,
                     vendaId,
                     numero,
-                    SERIE_PADRAO,
+                    serie,
                     StatusNotaFiscal.EMITIDA,
                     resultado.chaveAcesso(),
                     resultado.xmlPath(),
                     Optional.of(agora),
-                    criadoEm
+                    criadoEm,
+                    ambiente,
+                    resultado.protocoloAutorizacao(),
+                    resultado.qrCode(),
+                    resultado.urlConsulta(),
+                    Optional.empty(),
+                    dados.destinatario()
             );
             NotaFiscal saved = notaFiscalRepository.save(emitida);
             // Emitir NÃO imprime. A impressão é um passo separado e explícito
@@ -119,24 +138,35 @@ public final class NotaFiscalService {
                     session,
                     AuditoriaService.ACAO_NOTA_FISCAL_EMITIDA,
                     saved.id(),
-                    "numero=" + saved.numero() + "; chave=" + truncar(chave, 80),
+                    "numero=" + saved.numero() + "; ambiente=" + ambiente.name()
+                            + "; chave=" + truncar(chave, 80),
                     AuditoriaService.RESULTADO_SUCESSO);
             return Optional.of(saved);
         }
 
-        String erro = resultado.mensagemErro().orElse("Falha na emissão fiscal");
-        NotaFiscal comErro = new NotaFiscal(
+        // O status vem do emissor, não é sempre ERRO: rejeição da SEFAZ (dado
+        // errado, reenviar igual não adianta) e falha técnica (rede caiu, tentar
+        // de novo resolve) pedem ações opostas do operador. Colapsar as duas em
+        // ERRO era esconder justamente essa diferença.
+        String erro = resultado.descricaoErro();
+        NotaFiscal comFalha = new NotaFiscal(
                 notaId,
                 vendaId,
                 numero,
-                SERIE_PADRAO,
-                StatusNotaFiscal.ERRO,
+                serie,
+                resultado.statusSugerido(),
+                resultado.chaveAcesso(),
                 Optional.empty(),
                 Optional.empty(),
+                criadoEm,
+                ambiente,
+                resultado.protocoloAutorizacao(),
                 Optional.empty(),
-                criadoEm
+                Optional.empty(),
+                Optional.of(truncar(erro, 500)),
+                dados.destinatario()
         );
-        NotaFiscal saved = notaFiscalRepository.save(comErro);
+        NotaFiscal saved = notaFiscalRepository.save(comFalha);
         log.error("Falha ao emitir nota fiscal para venda {}: {}", vendaId, erro);
         auditoriaService.registrarNotaFiscal(
                 session,
@@ -221,6 +251,8 @@ public final class NotaFiscalService {
     }
 
     private DadosEmissaoFiscal montarDadosEmissao(Venda venda, String numeroNota, Instant dataEmissao) {
+        Emitente emitente = emitenteService == null ? Emitente.naoConfigurado() : emitenteService.carregar();
+
         List<DadosEmissaoFiscal.LinhaEmissaoFiscal> linhas = new ArrayList<>();
         for (ItemVenda item : venda.itens()) {
             Produto produto = produtoRepository.findById(item.produtoId())
@@ -229,17 +261,54 @@ public final class NotaFiscalService {
                     produto.codigo(),
                     produto.nome(),
                     item.quantidade(),
-                    item.totalLinha()));
+                    item.totalLinha(),
+                    item.precoUnitario(),
+                    produto.dadosFiscais()));
         }
+
+        List<DadosEmissaoFiscal.PagamentoEmissaoFiscal> pagamentos = venda.pagamentos().stream()
+                .map(p -> new DadosEmissaoFiscal.PagamentoEmissaoFiscal(
+                        p.forma(),
+                        FormaPagamentoFiscal.codigoSefaz(p.forma()),
+                        p.valor(),
+                        p.troco(),
+                        p.parcelas()))
+                .toList();
+
+        String serie = emitente.serieNfce().isBlank() ? SERIE_PADRAO : emitente.serieNfce();
         return new DadosEmissaoFiscal(
                 venda.id(),
                 venda.numero(),
                 numeroNota,
-                Optional.of(SERIE_PADRAO),
+                Optional.of(serie),
                 venda.total(),
                 dataEmissao,
-                linhas
+                linhas,
+                emitente,
+                DestinatarioNota.naoIdentificado(),
+                pagamentos
         );
+    }
+
+    /**
+     * Produtos da venda sem classificação fiscal completa.
+     *
+     * <p>Serve para a interface avisar <b>antes</b> de tentar emitir: descobrir
+     * que falta NCM só quando a SEFAZ rejeita significa descobrir com o cliente
+     * ainda no caixa.
+     */
+    public List<String> produtosSemDadosFiscais(Long vendaId) {
+        authorizationService.require(Permissao.EMITIR_NOTA);
+        Venda venda = vendaRepository.findById(vendaId)
+                .orElseThrow(() -> new IllegalArgumentException("Venda não encontrada"));
+        List<String> pendentes = new ArrayList<>();
+        for (ItemVenda item : venda.itens()) {
+            produtoRepository.findById(item.produtoId())
+                    .filter(produto -> !produto.aptoParaNotaFiscal())
+                    .ifPresent(produto -> pendentes.add(
+                            produto.nome() + " (falta: " + produto.dadosFiscais().descreverPendencias() + ")"));
+        }
+        return pendentes;
     }
 
     private static String truncar(String texto, int max) {

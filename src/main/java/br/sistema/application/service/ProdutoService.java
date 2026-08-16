@@ -5,6 +5,9 @@ import br.sistema.application.auth.Permissao;
 import br.sistema.application.auth.SessionContext;
 import br.sistema.application.auth.SessionManager;
 import br.sistema.application.port.persistence.ProdutoRepository;
+import br.sistema.domain.model.devolucao.GarantiaRegras;
+import br.sistema.domain.model.fiscal.DadosFiscaisProduto;
+import br.sistema.domain.model.fiscal.FiscalRegras;
 import br.sistema.domain.model.produto.Produto;
 import br.sistema.domain.model.produto.ProdutoRegras;
 import br.sistema.domain.model.produto.StatusProduto;
@@ -95,8 +98,11 @@ public final class ProdutoService {
                 dados.descricao(),
                 status,
                 dados.imagemPath(),
-                dados.identificadorEtiqueta()
+                dados.identificadorEtiqueta(),
+                dados.dadosFiscais(),
+                dados.garantiaDias()
         );
+
         Produto updated = montarProduto(id, dadosComQty, codigo, status, existing.criadoEm(), now);
         Produto saved = produtoRepository.save(updated);
         sessionManager.current().ifPresent(session ->
@@ -129,7 +135,12 @@ public final class ProdutoService {
                 existing.imagemPath(),
                 existing.identificadorEtiqueta(),
                 existing.criadoEm(),
-                now
+                now,
+                // Inativar é mudança de status, não de cadastro: sem repassar a
+                // classificação fiscal e a garantia, a forma reduzida do
+                // construtor as substituiria por vazias.
+                existing.dadosFiscais(),
+                existing.garantiaDias()
         );
         produtoRepository.save(inativo);
         sessionManager.current().ifPresent(session ->
@@ -192,6 +203,34 @@ public final class ProdutoService {
         if (dados.quantidade() < 0) {
             throw new IllegalArgumentException("Quantidade deve ser maior ou igual a zero");
         }
+        validarDadosFiscais(dados.dadosFiscais());
+        dados.garantiaDias().ifPresent(GarantiaRegras::validarPrazo);
+    }
+
+    /**
+     * Confere o <b>formato</b> dos campos fiscais preenchidos. Campo em branco
+     * passa: a classificação fiscal é opcional no cadastro e só é cobrada na
+     * emissão da nota. O que não passa é um NCM de 7 dígitos ou um CFOP com
+     * letra — erro de digitação que, sem esta checagem, só apareceria como
+     * rejeição da SEFAZ no meio de uma venda.
+     */
+    private void validarDadosFiscais(DadosFiscaisProduto fiscais) {
+        if (fiscais == null) {
+            return;
+        }
+        fiscais.ncm().ifPresent(FiscalRegras::validarNcm);
+        fiscais.cfop().ifPresent(FiscalRegras::validarCfop);
+        fiscais.cest().ifPresent(cest -> {
+            if (!FiscalRegras.cestValido(cest)) {
+                throw new IllegalArgumentException("CEST deve ter 7 dígitos");
+            }
+        });
+        fiscais.gtin().ifPresent(gtin -> {
+            if (!FiscalRegras.gtinValido(gtin)) {
+                throw new IllegalArgumentException(
+                        "GTIN inválido. Deixe em branco se o produto não tem código de barras de fabricante");
+            }
+        });
     }
 
     private void validarCodigoBarrasDuplicado(Optional<String> codigoBarras, Long excluirId) {
@@ -216,9 +255,13 @@ public final class ProdutoService {
             Instant atualizadoEm
     ) {
         BigDecimal custo = dados.precoCusto() != null ? dados.precoCusto() : BigDecimal.ZERO;
+        // Custo zero significa "não informado" (convenção da V6): nesse caso a
+        // margem fica vazia em vez de fingir 100% de lucro.
         Optional<BigDecimal> margem = dados.margemLucro().isPresent()
                 ? dados.margemLucro()
-                : Optional.of(ProdutoRegras.calcularMargemLucro(custo, dados.precoVenda()));
+                : (custo.signum() > 0
+                        ? Optional.of(ProdutoRegras.calcularMargemLucro(custo, dados.precoVenda()))
+                        : Optional.empty());
         return new Produto(
                 id,
                 dados.nome().trim(),
@@ -237,7 +280,9 @@ public final class ProdutoService {
                 dados.imagemPath(),
                 emptyToOptional(dados.identificadorEtiqueta()),
                 criadoEm,
-                atualizadoEm
+                atualizadoEm,
+                dados.dadosFiscais(),
+                dados.garantiaDias()
         );
     }
 
@@ -269,7 +314,61 @@ public final class ProdutoService {
             Optional<String> descricao,
             StatusProduto status,
             Optional<String> imagemPath,
-            Optional<String> identificadorEtiqueta
+            Optional<String> identificadorEtiqueta,
+            DadosFiscaisProduto dadosFiscais,
+            Optional<Integer> garantiaDias
     ) {
+
+        public ProdutoCadastro {
+            dadosFiscais = dadosFiscais == null ? DadosFiscaisProduto.vazio() : dadosFiscais;
+            garantiaDias = garantiaDias == null ? Optional.empty() : garantiaDias;
+        }
+
+        /** Forma com dados fiscais mas sem garantia (chamadas anteriores à V6). */
+        public ProdutoCadastro(
+                String nome,
+                String codigo,
+                Optional<String> codigoBarras,
+                Optional<String> categoria,
+                Optional<String> marca,
+                Optional<String> cor,
+                Optional<String> tamanho,
+                int quantidade,
+                java.math.BigDecimal precoCusto,
+                java.math.BigDecimal precoVenda,
+                Optional<java.math.BigDecimal> margemLucro,
+                Optional<String> descricao,
+                StatusProduto status,
+                Optional<String> imagemPath,
+                Optional<String> identificadorEtiqueta,
+                DadosFiscaisProduto dadosFiscais
+        ) {
+            this(nome, codigo, codigoBarras, categoria, marca, cor, tamanho, quantidade,
+                    precoCusto, precoVenda, margemLucro, descricao, status, imagemPath,
+                    identificadorEtiqueta, dadosFiscais, Optional.empty());
+        }
+
+        /** Forma sem classificação fiscal — cadastro puramente comercial. */
+        public ProdutoCadastro(
+                String nome,
+                String codigo,
+                Optional<String> codigoBarras,
+                Optional<String> categoria,
+                Optional<String> marca,
+                Optional<String> cor,
+                Optional<String> tamanho,
+                int quantidade,
+                BigDecimal precoCusto,
+                BigDecimal precoVenda,
+                Optional<BigDecimal> margemLucro,
+                Optional<String> descricao,
+                StatusProduto status,
+                Optional<String> imagemPath,
+                Optional<String> identificadorEtiqueta
+        ) {
+            this(nome, codigo, codigoBarras, categoria, marca, cor, tamanho, quantidade,
+                    precoCusto, precoVenda, margemLucro, descricao, status, imagemPath,
+                    identificadorEtiqueta, DadosFiscaisProduto.vazio(), Optional.empty());
+        }
     }
 }

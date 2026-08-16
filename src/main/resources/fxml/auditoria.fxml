@@ -30,6 +30,10 @@
             <Label text=" " styleClass="app-label-muted"/>
             <AppButton fx:id="btnAtualizar" text="Atualizar" styleClass="app-button app-button-primary"/>
         </VBox>
+        <VBox spacing="4">
+            <Label text=" " styleClass="app-label-muted"/>
+            <AppButton fx:id="btnPdfPeriodo" text="PDF do período" styleClass="app-button"/>
+        </VBox>
     </FlowPane>
     <AppTableView fx:id="tabela" VBox.vgrow="ALWAYS"/>
     <HBox alignment="CENTER_LEFT" spacing="8">

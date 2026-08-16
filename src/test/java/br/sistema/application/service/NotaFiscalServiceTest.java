@@ -280,6 +280,11 @@ class NotaFiscalServiceTest {
     }
 
     private static final class FakeVendaRepository implements VendaRepository {
+
+        @Override
+        public java.util.Optional<br.sistema.domain.model.venda.Venda> findByNumero(long numero) {
+            return venda != null && venda.numero() == numero ? Optional.of(venda) : Optional.empty();
+        }
         private Venda venda;
 
         @Override

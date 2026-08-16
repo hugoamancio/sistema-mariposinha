@@ -123,12 +123,7 @@ public final class NotaFiscalPdfGenerator {
     }
 
     private static String situacao(StatusNotaFiscal status) {
-        return switch (status) {
-            case EMITIDA -> "Autorizada";
-            case PENDENTE -> "Em processamento";
-            case ERRO -> "Rejeitada";
-            case CANCELADA -> "Cancelada";
-        };
+        return status.rotulo();
     }
 
     private static void campo(PdfPTable t, String rotulo, String valor, Font fRotulo, Font fValor) {

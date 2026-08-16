@@ -42,6 +42,9 @@ public class MainShellController {
     private Button btnVendas;
 
     @FXML
+    private Button btnDevolucoes;
+
+    @FXML
     private Button btnEstoque;
 
     @FXML
@@ -82,6 +85,7 @@ public class MainShellController {
     @FXML
     void initialize() {
         navButtons.put(NavRoute.VENDAS, btnVendas);
+        navButtons.put(NavRoute.DEVOLUCOES, btnDevolucoes);
         navButtons.put(NavRoute.ESTOQUE, btnEstoque);
         navButtons.put(NavRoute.DASHBOARD, btnDashboard);
         navButtons.put(NavRoute.PRODUTOS, btnProdutos);
@@ -185,6 +189,11 @@ public class MainShellController {
     }
 
     @FXML
+    void onNavDevolucoes() {
+        selectRoute(NavRoute.DEVOLUCOES);
+    }
+
+    @FXML
     void onNavEstoque() {
         selectRoute(NavRoute.ESTOQUE);
     }
@@ -230,6 +239,8 @@ public class MainShellController {
             setContent(EstoqueViewFactory.create());
         } else if (route == NavRoute.VENDAS) {
             setContent(VendasViewFactory.create());
+        } else if (route == NavRoute.DEVOLUCOES) {
+            setContent(DevolucoesViewFactory.create());
         } else if (route == NavRoute.NOTAS_FISCAIS) {
             setContent(NotasFiscaisViewFactory.create());
         } else if (route == NavRoute.ETIQUETAS) {
