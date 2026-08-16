@@ -89,30 +89,51 @@
     -fx-padding: 4px;
 }
 
-/* --------------------------------------------------- controle segmentado ---- */
+/* --------------------------------------------------- controle segmentado ----
+ * Raios do trilho e das pastilhas casados (10 por fora, 7 por dentro, com 3 de
+ * respiro): com valores destoantes a pastilha ativa parecia solta dentro do
+ * trilho. Altura fixa em ambos para as bordas ficarem concêntricas.
+ */
 .segmented {
     -fx-background-color: -fill-secondary;
     -fx-background-radius: 10;
+    -fx-border-color: -separator;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
     -fx-padding: 3;
+    -fx-spacing: 2;
 }
 .seg-item {
     -fx-background-color: transparent;
     -fx-text-fill: -text-secondary;
-    -fx-background-radius: 8;
+    -fx-background-radius: 7;
+    -fx-border-radius: 7;
+    -fx-border-width: 0;
     -fx-min-height: 30px;
+    -fx-pref-height: 30px;
+    -fx-font-family: "Inter Medium";
     -fx-font-size: 13px;
-    -fx-padding: 4 14 4 14;
+    -fx-padding: 0 14 0 14;
     -fx-cursor: hand;
 }
-.seg-item:hover { -fx-background-color: rgba(255,255,255,0.6); -fx-text-fill: -text-primary; }
+.seg-item:hover { -fx-background-color: rgba(255,255,255,0.62); -fx-text-fill: -text-primary; }
+.seg-item:pressed { -fx-background-color: rgba(255,255,255,0.85); }
 .seg-item-ativo {
     -fx-background-color: -bg-surface;
     -fx-text-fill: -text-primary;
     -fx-font-family: "Inter SemiBold";
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 6, 0, 0, 1);
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 5, 0, 0, 1);
 }
-.seg-item-ativo:hover { -fx-background-color: -bg-surface; }
-.seg-item-pequeno { -fx-font-size: 11.5px; -fx-min-height: 26px; -fx-padding: 2 10 2 10; }
+.seg-item-ativo:hover, .seg-item-ativo:pressed { -fx-background-color: -bg-surface; }
+.seg-item-pequeno {
+    -fx-font-size: 11.5px;
+    -fx-min-height: 24px;
+    -fx-pref-height: 24px;
+    -fx-padding: 0 10 0 10;
+}
+
+/* -------------------------------------------------- período personalizado ---- */
+.dash-datas { -fx-padding: 0 0 2 0; }
 
 /* ------------------------------------------------ blocos complementares ---- */
 .dash-bloco {
@@ -126,6 +147,16 @@
     -fx-font-size: 15px;
     -fx-text-fill: -text-primary;
 }
+/* Rolagem interna do bloco: sem moldura própria, para continuar parecendo
+   parte do card e não uma caixa dentro da caixa. */
+.dash-bloco-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+    -fx-padding: 0;
+    -fx-border-width: 0;
+}
+.dash-bloco-scroll > .viewport { -fx-background-color: transparent; }
+.dash-bloco-scroll:focused { -fx-background-color: transparent; }
 .dash-linha { -fx-padding: 3 0 3 0; }
 .dash-linha-nome {
     -fx-font-size: 13px;

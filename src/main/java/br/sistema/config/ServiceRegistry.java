@@ -114,6 +114,9 @@ public final class ServiceRegistry {
     private final BackupService backupService;
     private final AuditoriaConsultaService auditoriaConsultaService;
     private final BackupScheduler backupScheduler;
+    private final EtiquetaRepository etiquetaRepository;
+    private final NotaFiscalRepository notaFiscalRepository;
+    private final AuditoriaRepository auditoriaRepository;
 
     private ServiceRegistry(
             AppConfig config,
@@ -148,8 +151,14 @@ public final class ServiceRegistry {
             RelatorioService relatorioService,
             BackupService backupService,
             AuditoriaConsultaService auditoriaConsultaService,
-            BackupScheduler backupScheduler
+            BackupScheduler backupScheduler,
+            EtiquetaRepository etiquetaRepository,
+            NotaFiscalRepository notaFiscalRepository,
+            AuditoriaRepository auditoriaRepository
     ) {
+        this.etiquetaRepository = etiquetaRepository;
+        this.notaFiscalRepository = notaFiscalRepository;
+        this.auditoriaRepository = auditoriaRepository;
         this.config = config;
         this.authConfig = authConfig;
         this.dataSourceProvider = dataSourceProvider;
@@ -393,7 +402,10 @@ public final class ServiceRegistry {
                 relatorioService,
                 backupService,
                 auditoriaConsultaService,
-                backupScheduler
+                backupScheduler,
+                etiquetaRepository,
+                notaFiscalRepository,
+                auditoriaRepository
         );
     }
 
@@ -515,6 +527,22 @@ public final class ServiceRegistry {
 
     public AuditoriaConsultaService getAuditoriaConsultaService() {
         return auditoriaConsultaService;
+    }
+
+    public ConcluirVendaPort getConcluirVendaPort() {
+        return concluirVendaPort;
+    }
+
+    public EtiquetaRepository getEtiquetaRepository() {
+        return etiquetaRepository;
+    }
+
+    public NotaFiscalRepository getNotaFiscalRepository() {
+        return notaFiscalRepository;
+    }
+
+    public AuditoriaRepository getAuditoriaRepository() {
+        return auditoriaRepository;
     }
 
     public BackupScheduler getBackupScheduler() {

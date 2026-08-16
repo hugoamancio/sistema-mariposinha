@@ -35,6 +35,7 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -84,6 +85,8 @@ public class DashboardController implements Refreshable {
             DateTimeFormatter.ofPattern("dd/MM HH:mm").withZone(ZoneId.systemDefault());
     /** Alvo de rótulos no eixo do tempo: além disso vira parede de texto. */
     private static final int MAX_ROTULOS_EIXO = 10;
+    /** Teto de altura da lista dentro de um bloco; o excedente rola. */
+    private static final double ALTURA_MAX_BLOCO = 196;
 
     @FXML private ComboBox<PeriodoPreset> cmbPeriodo;
     @FXML private HBox boxDatasPersonalizadas;
@@ -511,7 +514,17 @@ public class DashboardController implements Refreshable {
 
         VBox conteudo = new VBox(8);
         preencherBloco(bloco, conteudo);
-        card.getChildren().add(conteudo);
+
+        // O conteúdo rola dentro do card em vez de esticá-lo: oito linhas de
+        // "Últimas vendas" empurravam o bloco para fora da área visível da tela.
+        ScrollPane rolagem = new ScrollPane(conteudo);
+        rolagem.getStyleClass().add("dash-bloco-scroll");
+        rolagem.setFitToWidth(true);
+        rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rolagem.setMaxHeight(ALTURA_MAX_BLOCO);
+        rolagem.setPrefHeight(ALTURA_MAX_BLOCO);
+        VBox.setVgrow(rolagem, Priority.ALWAYS);
+        card.getChildren().add(rolagem);
         return card;
     }
 

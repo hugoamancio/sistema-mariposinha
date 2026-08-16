@@ -116,6 +116,175 @@
 }
 
 /* ----------------------------------------------------------------------------
+ * Spinner (quantidade, parcelas)
+ *
+ * Sem isto o controle cai no visual padrão do JavaFX: o campo interno mantém a
+ * própria borda arredondada dentro da moldura, e as setas viram dois botões
+ * cinza com gradiente — destoando de todo o resto. A moldura passa a ser do
+ * .spinner; o editor fica transparente por dentro dela.
+ * -------------------------------------------------------------------------- */
+.spinner {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -separator-strong;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-min-height: 40px;
+}
+.spinner:focused, .spinner:contains-focus {
+    -fx-border-color: -accent;
+    -fx-effect: dropshadow(gaussian, -focus-ring, 10, 0, 0, 0);
+}
+.spinner > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0 6 0 12;
+    -fx-font-size: 14px;
+}
+/* O foco é desenhado pela moldura externa, não pelo editor. */
+.spinner > .text-field:focused {
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: transparent;
+    -fx-border-color: -separator;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 3 9 3 9;
+    -fx-cursor: hand;
+}
+.spinner .increment-arrow-button { -fx-background-radius: 0 11 0 0; }
+.spinner .decrement-arrow-button {
+    -fx-background-radius: 0 0 11 0;
+    -fx-border-width: 1 0 0 1;
+}
+.spinner .increment-arrow-button:hover,
+.spinner .decrement-arrow-button:hover { -fx-background-color: -fill-hover; }
+.spinner .increment-arrow-button:pressed,
+.spinner .decrement-arrow-button:pressed { -fx-background-color: -fill-pressed; }
+.spinner .increment-arrow,
+.spinner .decrement-arrow {
+    -fx-background-color: -text-secondary;
+    -fx-background-insets: 0;
+    -fx-padding: 3 5 3 5;
+}
+.spinner .increment-arrow { -fx-shape: "M 0 6 L 5 0 L 10 6 z"; }
+.spinner .decrement-arrow { -fx-shape: "M 0 0 L 10 0 L 5 6 z"; }
+.spinner .increment-arrow-button:hover .increment-arrow,
+.spinner .decrement-arrow-button:hover .decrement-arrow {
+    -fx-background-color: -text-primary;
+}
+
+/* ----------------------------------------------------------------------------
+ * DatePicker
+ *
+ * Mesmo caso do Spinner: a moldura vem do .date-picker e o editor fica
+ * transparente, para o campo não parecer uma caixa dentro de outra.
+ * -------------------------------------------------------------------------- */
+.date-picker {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -separator-strong;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-min-height: 40px;
+}
+.date-picker:focused, .date-picker:contains-focus {
+    -fx-border-color: -accent;
+    -fx-effect: dropshadow(gaussian, -focus-ring, 10, 0, 0, 0);
+}
+.date-picker > .text-field {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0;
+    -fx-border-width: 0;
+    -fx-padding: 0 2 0 12;
+    -fx-font-size: 14px;
+}
+.date-picker > .text-field:focused {
+    -fx-border-width: 0;
+    -fx-effect: null;
+}
+.date-picker > .arrow-button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 0 11 11 0;
+    -fx-border-color: -separator;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 0 11 0 11;
+    -fx-cursor: hand;
+}
+.date-picker > .arrow-button:hover { -fx-background-color: -fill-hover; }
+.date-picker > .arrow-button > .arrow {
+    -fx-background-color: -text-secondary;
+    -fx-background-insets: 0;
+    -fx-padding: 4 5 4 5;
+    /* Folha de calendário simples, no lugar do glifo padrão. */
+    -fx-shape: "M2 1v1H1a1 1 0 00-1 1v9a1 1 0 001 1h10a1 1 0 001-1V3a1 1 0 00-1-1h-1V1H9v1H4V1H2zm-1 4h10v7H1V5z";
+}
+.date-picker > .arrow-button:hover > .arrow { -fx-background-color: -text-primary; }
+
+/* Calendário suspenso */
+.date-picker-popup {
+    -fx-background-color: -bg-surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -separator;
+    -fx-border-radius: 14;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.16), 22, 0, 0, 8);
+}
+.date-picker-popup > .month-year-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 10 8 6 8;
+}
+.date-picker-popup > .month-year-pane .label {
+    -fx-text-fill: -text-primary;
+    -fx-font-family: "Inter SemiBold";
+    -fx-font-size: 14px;
+}
+.date-picker-popup > .month-year-pane .button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.date-picker-popup > .month-year-pane .button:hover { -fx-background-color: -fill-hover; }
+.date-picker-popup > .month-year-pane .button .left-arrow,
+.date-picker-popup > .month-year-pane .button .right-arrow {
+    -fx-background-color: -text-secondary;
+}
+.date-picker-popup > * > .day-name-cell {
+    -fx-text-fill: -text-tertiary;
+    -fx-font-size: 11px;
+    -fx-font-family: "Inter SemiBold";
+}
+.date-picker-popup > * > .day-cell {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-text-fill: -text-primary;
+    -fx-background-radius: 8;
+    -fx-padding: 6;
+    -fx-font-size: 13px;
+}
+.date-picker-popup > * > .day-cell:hover { -fx-background-color: -accent-tint; }
+.date-picker-popup > * > .day-cell:focused { -fx-background-color: -accent-tint; }
+.date-picker-popup > * > .selected {
+    -fx-background-color: -accent;
+    -fx-text-fill: -text-on-accent;
+}
+.date-picker-popup > * > .today {
+    -fx-background-color: -fill-secondary;
+    -fx-text-fill: -text-primary;
+    -fx-font-family: "Inter SemiBold";
+}
+.date-picker-popup > * > .today.selected {
+    -fx-background-color: -accent;
+    -fx-text-fill: -text-on-accent;
+}
+.date-picker-popup > * > .previous-month,
+.date-picker-popup > * > .next-month {
+    -fx-text-fill: -text-tertiary;
+}
+
+/* ----------------------------------------------------------------------------
  * CheckBox / RadioButton
  * -------------------------------------------------------------------------- */
 .check-box .box, .radio-button .radio {

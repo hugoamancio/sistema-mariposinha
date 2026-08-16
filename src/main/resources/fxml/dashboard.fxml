@@ -29,12 +29,6 @@
     <HBox styleClass="dash-topbar" alignment="CENTER_LEFT" spacing="10">
         <Label text="Dashboard" styleClass="text-title-1"/>
         <Region HBox.hgrow="ALWAYS"/>
-        <HBox fx:id="boxDatasPersonalizadas" spacing="8" alignment="CENTER_LEFT"
-              managed="false" visible="false">
-            <DatePicker fx:id="dataInicio" prefWidth="140" promptText="Data inicial"/>
-            <Label text="até" styleClass="app-label-muted"/>
-            <DatePicker fx:id="dataFim" prefWidth="140" promptText="Data final"/>
-        </HBox>
         <ComboBox fx:id="cmbPeriodo" prefWidth="168"/>
         <MenuButton fx:id="menuExportar" text="Exportar" styleClass="dash-menu">
             <items>
@@ -44,6 +38,19 @@
         </MenuButton>
         <AppButton fx:id="btnPersonalizar" text="Personalizar"
                    styleClass="app-button app-button-secondary"/>
+    </HBox>
+
+    <!--
+      Intervalo personalizado em linha própria. Na barra de cima ele disputava
+      largura com o seletor de período e os botões, e a data aparecia cortada
+      ("01/08/202"). Aqui tem espaço garantido e só ocupa a linha quando é usado.
+    -->
+    <HBox fx:id="boxDatasPersonalizadas" styleClass="dash-datas" spacing="8"
+          alignment="CENTER_RIGHT" managed="false" visible="false">
+        <Label text="Período personalizado" styleClass="app-label-muted"/>
+        <DatePicker fx:id="dataInicio" prefWidth="160" promptText="Data inicial"/>
+        <Label text="até" styleClass="app-label-muted"/>
+        <DatePicker fx:id="dataFim" prefWidth="160" promptText="Data final"/>
     </HBox>
 
     <!-- Os quatro números que respondem "como estamos indo?" -->
@@ -103,8 +110,11 @@
         </StackPane>
     </VBox>
 
-    <!-- Até dois blocos complementares, montados conforme a personalização. -->
-    <HBox fx:id="blocosRow" spacing="14" minHeight="180"/>
+    <!--
+      Até dois blocos complementares. Altura limitada: o conteúdo rola dentro do
+      card, para uma lista longa não empurrar o rodapé para fora da tela.
+    -->
+    <HBox fx:id="blocosRow" spacing="14" minHeight="180" maxHeight="272"/>
 
     <Label fx:id="ultimaAtualizacaoLabel" styleClass="app-label-muted"/>
 </VBox>

@@ -80,6 +80,22 @@ public final class AppContext {
         return registry.getVendaRepository();
     }
 
+    public br.sistema.application.port.persistence.ConcluirVendaPort concluirVendaPort() {
+        return registry.getConcluirVendaPort();
+    }
+
+    public br.sistema.application.port.persistence.EtiquetaRepository etiquetaRepository() {
+        return registry.getEtiquetaRepository();
+    }
+
+    public br.sistema.application.port.persistence.NotaFiscalRepository notaFiscalRepository() {
+        return registry.getNotaFiscalRepository();
+    }
+
+    public br.sistema.application.port.persistence.AuditoriaRepository auditoriaRepository() {
+        return registry.getAuditoriaRepository();
+    }
+
     public SessionManager sessionManager() {
         return registry.getSessionManager();
     }

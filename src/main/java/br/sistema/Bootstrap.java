@@ -58,6 +58,7 @@ public final class Bootstrap {
         boolean etiquetaTest = false;
         boolean dashboardTest = false;
         boolean backupTest = false;
+        boolean seedDemo = false;
         boolean gui = false;
         for (String arg : args) {
             if (arg.startsWith("--env=")) {
@@ -94,6 +95,11 @@ public final class Bootstrap {
             } else if ("--backup-test".equals(arg)) {
                 backupTest = true;
                 forceMigrate = true;
+            } else if ("--seed-demo".equals(arg)) {
+                seedDemo = true;
+                forceMigrate = true;
+                // Popular o banco não pode abrir diálogo de impressão de etiqueta.
+                System.setProperty("sistema.print.enabled", "false");
             } else if ("--gui".equals(arg)) {
                 gui = true;
             }
@@ -253,6 +259,12 @@ public final class Bootstrap {
 
         if (backupTest) {
             runBackupTest(context);
+            context.shutdown();
+            System.exit(0);
+        }
+
+        if (seedDemo) {
+            runSeedDemo(context);
             context.shutdown();
             System.exit(0);
         }
@@ -507,6 +519,53 @@ public final class Bootstrap {
         } catch (RuntimeException e) {
             System.err.println("Etiqueta test failed: " + e.getMessage());
             System.err.println("Ensure migrations were applied (java -jar ... --migrate)");
+            throw e;
+        }
+    }
+
+    /**
+     * Popula o banco com um mês de operação fictícia (--seed-demo).
+     *
+     * <p>Só faz sentido sobre um banco recém-migrado: não limpa nada antes, para
+     * não existir aqui um caminho capaz de apagar dados reais por engano. Para
+     * recomeçar do zero, apague {@code data/sistema.db*} e rode {@code --migrate}.
+     */
+    private static void runSeedDemo(AppContext context) {
+        String login = context.getAuthConfig().seedLogin();
+        try {
+            SessionContext session = context.authenticationService().login(login, SEED_PASSWORD.clone());
+            System.out.println("Seed demo: logado como " + session.nome());
+
+            long vendasExistentes = context.vendaRepository().proximoNumero() - 1;
+            if (vendasExistentes > 0) {
+                System.out.println("Seed demo: já existem " + vendasExistentes
+                        + " vendas neste banco; populando por cima delas");
+            }
+
+            java.time.LocalDate ultimoDia = java.time.LocalDate.now();
+            String dataArg = System.getProperty("sistema.seed.ultimoDia");
+            if (dataArg != null && !dataArg.isBlank()) {
+                ultimoDia = java.time.LocalDate.parse(dataArg.trim());
+            }
+            int dias = Integer.getInteger("sistema.seed.dias", 30);
+            int vendas = Integer.getInteger("sistema.seed.vendas", 200);
+
+            long inicio = System.currentTimeMillis();
+            br.sistema.seed.DemoSeeder.Resultado resultado =
+                    new br.sistema.seed.DemoSeeder(context, ultimoDia, dias, vendas).executar(session);
+            long duracao = System.currentTimeMillis() - inicio;
+
+            System.out.println("Seed demo: período " + ultimoDia.minusDays(dias - 1L) + ".." + ultimoDia);
+            System.out.println("Seed demo: " + resultado.produtos() + " produtos, "
+                    + resultado.etiquetas() + " etiquetas (" + resultado.etiquetasImpressas() + " impressas)");
+            System.out.println("Seed demo: " + resultado.vendas() + " vendas, "
+                    + resultado.itens() + " itens, " + resultado.unidades() + " unidades, "
+                    + resultado.notas() + " notas fiscais");
+            System.out.println("Seed demo: faturamento R$ " + resultado.faturamento());
+            context.authenticationService().logout();
+            System.out.println("seed-demo OK em " + duracao + " ms");
+        } catch (RuntimeException e) {
+            System.err.println("Seed demo failed: " + e.getMessage());
             throw e;
         }
     }
