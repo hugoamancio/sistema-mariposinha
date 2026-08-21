@@ -1,135 +1,135 @@
-# Sistema Local de Gerenciamento de Loja
+<h1 align="center">Sistema Mariposinha</h1>
 
-Aplicação desktop em Java 21 + JavaFX com banco local SQLite, Flyway e JPA/Hibernate.
+<p align="center">
+  <strong>Sistema de gestão para loja de varejo — PDV, estoque, fiscal e auditoria.</strong><br>
+  Aplicação desktop que roda offline, sem servidor e sem mensalidade.
+</p>
 
-## Visão rápida da raiz
+<p align="center">
+  <img alt="Java 21" src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white">
+  <img alt="JavaFX" src="https://img.shields.io/badge/JavaFX-21-1f6feb?logo=java&logoColor=white">
+  <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white">
+  <img alt="Maven" src="https://img.shields.io/badge/Maven-3.9+-C71A36?logo=apachemaven&logoColor=white">
+  <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-green">
+</p>
 
-```text
-Sistema/
-├── pom.xml
-├── README.md
-├── packaging/
-│   ├── jpackage-app-image.ps1
-│   └── windows-installer.md
-├── src/
-│   ├── main/
-│   │   ├── java/br/sistema/
-│   │   └── resources/
-│   └── test/
-└── target/
+---
+
+## Sobre
+
+O Sistema Mariposinha foi construído para uma loja real. O objetivo era substituir
+planilhas e caderno por um sistema completo de frente de caixa, sem depender de
+internet, de assinatura mensal ou de um servidor de banco de dados.
+
+Tudo roda na própria máquina do balcão: o banco é um arquivo SQLite, as migrações são
+aplicadas automaticamente no primeiro boot e o backup é um ZIP.
+
+## Funcionalidades
+
+| Módulo | O que faz |
+|---|---|
+| **PDV** | Frente de caixa com leitura de código de barras, múltiplas formas de pagamento e recibo em PDF |
+| **Produtos e estoque** | Cadastro, categorias, movimentações de entrada/saída e histórico por item |
+| **Etiquetas** | Geração de etiquetas com código de barras (ZXing) prontas para impressão |
+| **Devoluções e trocas** | Fluxo de devolução, controle de garantia e reentrada no estoque |
+| **Notas fiscais** | Emissão e armazenamento de dados fiscais das vendas |
+| **Dashboard** | Indicadores do período, CMV, movimento por hora e resumo por forma de pagamento |
+| **Auditoria** | Trilha diária de todas as operações, com filtros e exportação para Excel |
+| **Acesso** | Autenticação com BCrypt, papéis, permissões e bloqueio por tentativas |
+
+## Arquitetura
+
+O código segue uma arquitetura em camadas com dependências apontando para dentro — as
+regras de negócio não conhecem banco, tela nem framework. As fronteiras são verificadas
+automaticamente por testes de **ArchUnit**, então a arquitetura não erode com o tempo.
+
+```
+src/main/java/br/sistema/
+├── domain/           Regras e modelos de negócio (sem dependência externa)
+├── application/      Casos de uso, serviços e portas
+├── infrastructure/   Persistência, backup, impressão, fiscal e integrações
+├── presentation/     Telas, controllers e componentes JavaFX
+├── security/         Autenticação, hashing e sessão
+├── config/           Carregamento de configuração e composição dos serviços
+└── Bootstrap.java    Ponto de entrada
 ```
 
-### Onde fica cada coisa
+**Stack:** Java 21 · JavaFX 21 · Hibernate/JPA · Flyway · SQLite · HikariCP ·
+JasperReports · ZXing · BCrypt · SLF4J/Logback · JUnit 5 · ArchUnit
 
-- `pom.xml`: dependências, plugins e comandos Maven.
-- `src\main\java\br\sistema\Bootstrap.java`: ponto de entrada da aplicação.
-- `src\main\java\br\sistema\presentation\`: telas, controllers e componentes JavaFX.
-- `src\main\java\br\sistema\application\`: casos de uso, serviços e portas.
-- `src\main\java\br\sistema\domain\`: regras e modelos de negócio.
-- `src\main\java\br\sistema\infrastructure\`: persistência, backup, impressão, fiscal e integrações.
-- `src\main\java\br\sistema\config\`: carregamento de config e montagem dos serviços.
-- `src\main\resources\fxml\`: telas JavaFX.
-- `src\main\resources\styles\` e `src\main\resources\css\`: tema e estilos.
-- `src\main\resources\sounds\`: sons da interface.
-- `src\main\resources\reports\`: templates JasperReports.
-- `src\main\resources\db\migration\`: scripts Flyway do banco.
-- `src\test\java\`: testes unitários, de integração e de arquitetura.
-- `packaging\`: scripts e docs para empacotamento Windows.
+## Começando
 
-## O que precisa estar instalado
+### Pré-requisitos
 
-### Obrigatório
+- JDK 21
+- Maven 3.9 ou superior
 
-- **JDK 21**
-- **Maven 3.9+**
+O JavaFX vem como dependência Maven — não precisa instalar separado.
 
-### Opcional
+### Instalação
 
-- **Git** para clonar o repositório
-- **jpackage** e **WiX Toolset 3+** se quiser gerar instalador/app-image no Windows
-
-> O JavaFX já vem como dependência Maven; não precisa instalar separado para desenvolvimento normal.
-
-## Banco de dados
-
-O projeto agora usa **SQLite local em arquivo**.
-
-- Arquivo padrão: `data\sistema.db`
-- Dialeto: `org.hibernate.community.dialect.SQLiteDialect`
-- Migrações: `src\main\resources\db\migration\`
-- `db.username` e `db.password` ficaram só por compatibilidade; o SQLite não usa autenticação de servidor.
-
-### Precisa de servidor de banco?
-
-**Não.**
-
-- Não existe PostgreSQL/H2/SQLite servidor para subir.
-- O banco é um arquivo local.
-- A aplicação cria a pasta do banco ao iniciar, se necessário.
-
-### Posso rodar sem banco?
-
-**Pode compilar, mas não iniciar a aplicação.**
-
-Na primeira execução, o arquivo do banco é criado e o Flyway aplica o schema.
-
-## Como rodar
-
-Na raiz do projeto:
-
-### 1) Compilar
-
-```powershell
+```bash
+git clone https://github.com/hugoamancio/sistema-mariposinha.git
+cd sistema-mariposinha
 mvn clean package -DskipTests
 ```
 
-### 2) Rodar as migrações
+### Executando
 
-```powershell
-java -jar target\sistema-1.0-SNAPSHOT.jar --migrate
-```
-
-### 3) Abrir a interface
-
-```powershell
+```bash
+java -jar target/sistema-1.0-SNAPSHOT.jar --migrate
 mvn javafx:run
 ```
 
-Ou pelo JAR:
+O primeiro comando cria `data/sistema.db` e aplica o schema via Flyway. O segundo abre
+a interface. Alternativamente, `java -jar target/sistema-1.0-SNAPSHOT.jar --gui`.
 
-```powershell
-java -jar target\sistema-1.0-SNAPSHOT.jar --gui
+### Primeiro acesso
+
+O seed de desenvolvimento cria o usuário `admin` com a senha `Admin@123`.
+**Troque essa senha antes de qualquer uso real.**
+
+## Comandos de linha
+
+| Comando | Efeito |
+|---|---|
+| `--migrate` | Aplica as migrações Flyway pendentes |
+| `--gui` | Abre a interface JavaFX |
+| `--check-only` | Valida configuração e conexão sem alterar nada |
+| `--backup-test` | Executa uma rotina de backup de teste |
+| `--dashboard-test` | Roda os cálculos do dashboard e imprime o resultado |
+
+Para logs detalhados, use `--env=dev` ou defina `SISTEMA_ENV=dev`.
+
+## Testes
+
+```bash
+mvn test
 ```
 
-## Comandos úteis
+São 67 arquivos de teste cobrindo domínio, casos de uso, persistência, segurança,
+relatórios e as regras de arquitetura.
 
-- `java -jar target\sistema-1.0-SNAPSHOT.jar --check-only`
-- `java -jar target\sistema-1.0-SNAPSHOT.jar --migrate`
-- `java -jar target\sistema-1.0-SNAPSHOT.jar --gui`
-- `java -jar target\sistema-1.0-SNAPSHOT.jar --backup-test`
-- `java -jar target\sistema-1.0-SNAPSHOT.jar --dashboard-test`
+## Banco de dados
 
-## Login inicial
+Arquivo local em `data/sistema.db`, dialeto `SQLiteDialect` do Hibernate Community.
+As migrações ficam em `src/main/resources/db/migration/` e são versionadas de `V1` a `V6`.
 
-O seed de desenvolvimento cria o usuário:
-
-- login: `admin`
-- senha: `Admin@123`
-
-Troque essa senha antes de usar em produção.
+O arquivo do banco **não é versionado** — ele contém dados operacionais da loja e é
+recriado do zero pelo Flyway na primeira execução.
 
 ## Backup
 
-O backup agora é um ZIP contendo o arquivo `sistema.db`.
-
-Arquivos ficam em:
+O backup gera um ZIP com o `sistema.db`, salvo em:
 
 - `%APPDATA%\Sistema\backups\` no Windows
 - `~/.sistema/backups` como fallback
 
-## Observações
+## Distribuição
 
-- O main class do JAR é `br.sistema.Bootstrap`.
-- A interface JavaFX fica em `br.sistema.presentation.app.SistemaApp`.
-- Se quiser logs de dev, rode com `--env=dev` ou `SISTEMA_ENV=dev`.
-- Para instalador Windows, veja `packaging\windows-installer.md`.
+Scripts de empacotamento para Windows (jpackage + WiX) ficam em `packaging/`.
+Veja [`packaging/windows-installer.md`](packaging/windows-installer.md).
+
+## Licença
+
+Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).

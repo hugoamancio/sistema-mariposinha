@@ -1,0 +1,18 @@
+* text=auto eol=lf
+
+*.java   text diff=java
+*.xml    text
+*.sql    text
+*.md     text
+*.fxml   text
+*.css    text
+*.ps1    text eol=crlf
+*.bat    text eol=crlf
+
+*.jar    binary
+*.db     binary
+*.jasper binary
+*.woff2  binary
+*.png    binary
+*.jpg    binary
+*.wav    binary
