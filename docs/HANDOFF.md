@@ -39,7 +39,7 @@ $env:JAVA_HOME="C:\Program Files\Java\jdk-22"
 
 **Rodar:**
 ```bash
-java -jar "target\sistema-1.0-SNAPSHOT.jar" --gui
+java -jar "target\sistema-1.0.0.jar" --gui
 ```
 
 **Testes:** `mvn test` → devem passar **443 testes, 0 falhas** (3 pulados: integração
@@ -278,7 +278,7 @@ campo unificado/dashboard), `cdbc60e` (etiqueta/diálogos/nota/auditoria), `9d70
 A automação de GUI por cliques é frágil (e não usar se o dono estiver em call). Prefira
 verificação **determinística** via `jshell` com o jar no classpath:
 ```bash
-"C:/Program Files/Java/jdk-22/bin/jshell.exe" --class-path "target/sistema-1.0-SNAPSHOT.jar" script.jsh
+"C:/Program Files/Java/jdk-22/bin/jshell.exe" --class-path "target/sistema-1.0.0.jar" script.jsh
 ```
 Padrão: `var ctx = br.sistema.config.AppContext.create(true); ctx.authenticationService().login("admin","Admin@123".toCharArray()); ...`.
 Assim já validamos: bip (adiciona/incrementa/erro), login dev, auditoria diária,

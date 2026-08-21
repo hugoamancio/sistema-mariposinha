@@ -1,5 +1,5 @@
 param(
-    [string]$JarGlob = "target/sistema-*-SNAPSHOT.jar",
+    [string]$JarGlob = "target/sistema-*.jar",
     [string]$OutputDir = "target/installer",
     [string]$AppName = "Sistema",
     [string]$Vendor = "br.sistema",

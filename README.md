@@ -78,12 +78,12 @@ mvn clean package -DskipTests
 ### Executando
 
 ```bash
-java -jar target/sistema-1.0-SNAPSHOT.jar --migrate
+java -jar target/sistema-1.0.0.jar --migrate
 mvn javafx:run
 ```
 
 O primeiro comando cria `data/sistema.db` e aplica o schema via Flyway. O segundo abre
-a interface. Alternativamente, `java -jar target/sistema-1.0-SNAPSHOT.jar --gui`.
+a interface. Alternativamente, `java -jar target/sistema-1.0.0.jar --gui`.
 
 ### Primeiro acesso
 
