@@ -12,6 +12,12 @@
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white">
   <img alt="Maven" src="https://img.shields.io/badge/Maven-3.9+-C71A36?logo=apachemaven&logoColor=white">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-green">
+  <a href="https://github.com/hugoamancio/sistema-mariposinha/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/hugoamancio/sistema-mariposinha?color=success"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hugoamancio/sistema-mariposinha/releases/latest"><strong>⬇ Baixar para Windows</strong></a><br>
+  <sub>Executável autocontido — não precisa ter Java instalado.</sub>
 </p>
 
 ---
@@ -66,6 +72,14 @@ JasperReports · ZXing · BCrypt · SLF4J/Logback · JUnit 5 · ArchUnit
 - Maven 3.9 ou superior
 
 O JavaFX vem como dependência Maven — não precisa instalar separado.
+
+### Baixar pronto
+
+Se você só quer usar o sistema, baixe o executável na
+[página de releases](https://github.com/hugoamancio/sistema-mariposinha/releases/latest)
+— o Java já vem embutido. Descompacte e execute `Sistema.exe`.
+
+O resto desta seção é para quem quer compilar a partir do código.
 
 ### Instalação
 
