@@ -131,6 +131,17 @@ O backup gera um ZIP com o `sistema.db`, salvo em:
 Scripts de empacotamento para Windows (jpackage + WiX) ficam em `packaging/`.
 Veja [`packaging/windows-installer.md`](packaging/windows-installer.md).
 
+## Documentação
+
+O projeto tem documentação técnica de verdade, além deste README:
+
+- **[Documento de Design de Software (SDD)](docs/SDD.md)** — arquitetura, regras de
+  negócio, validações, requisitos funcionais e não funcionais, estratégia de testes,
+  segurança e plano de evolução.
+- **[Guia de continuidade](docs/HANDOFF.md)** — o estado atual do projeto, convenções
+  que não devem ser quebradas e o que ainda falta, para quem for assumir o código.
+- **[Empacotamento Windows](packaging/windows-installer.md)** — como gerar o executável.
+
 ## Licença
 
 Distribuído sob a licença MIT. Veja [LICENSE](LICENSE).
