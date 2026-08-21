@@ -6,6 +6,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/hugoamancio/sistema-mariposinha/actions/workflows/build.yml"><img alt="build" src="https://github.com/hugoamancio/sistema-mariposinha/actions/workflows/build.yml/badge.svg"></a>
   <img alt="Java 21" src="https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white">
   <img alt="JavaFX" src="https://img.shields.io/badge/JavaFX-21-1f6feb?logo=java&logoColor=white">
   <img alt="SQLite" src="https://img.shields.io/badge/SQLite-local-003B57?logo=sqlite&logoColor=white">
